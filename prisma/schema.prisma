@@ -1,0 +1,219 @@
+// Prisma 7 schema for Microsoft SQL Server (localhost\SQLEXPRESS)
+// Note:
+// - Connection URLs live in prisma.config.ts (not in schema.prisma).
+// - SQL Server does not support native enums; role/status/mode use NVARCHAR
+//   validated via Zod in TypeScript + CHECK constraints in SQL migrations.
+// - Secondary/audit relations use onDelete: NoAction to avoid SQL Server
+//   Error 1785 ("multiple cascade paths").
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlserver"
+}
+
+model Store {
+  id                   String   @id @default(uuid()) @db.NVarChar(64)
+  name                 String   @db.NVarChar(120)
+  slug                 String   @unique @db.NVarChar(64)
+  licenseNumber        String?  @db.NVarChar(80)
+  phone                String?  @db.NVarChar(30)
+  email                String?  @db.NVarChar(120)
+  address              String?  @db.NVarChar(250)
+  city                 String?  @db.NVarChar(80)
+  state                String?  @db.NVarChar(80)
+  postalCode           String?  @db.NVarChar(20)
+  openingHours         String?  @db.NVarChar(120)
+  isActive             Boolean  @default(true)
+  isPublicVisible      Boolean  @default(true)
+  showPricesPublicly   Boolean  @default(true)
+  showExactQtyPublicly Boolean  @default(false)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  users          User[]
+  medicines      StoreMedicine[]
+  importBatches  ImportBatch[]
+  importErrors   ImportRowError[]
+  auditLogs      AuditLog[]
+
+  @@index([isActive, isPublicVisible])
+  @@map("stores")
+}
+
+// Better Auth compatible core models + multi-tenant fields
+model User {
+  id                 String    @id @default(uuid()) @db.NVarChar(64)
+  name               String    @db.NVarChar(120)
+  email              String    @unique @db.NVarChar(160)
+  emailVerified      Boolean   @default(false)
+  image              String?   @db.NVarChar(500)
+  role               String    @default("STORE_ADMIN") @db.NVarChar(32)
+  storeId            String?   @db.NVarChar(64)
+  isActive           Boolean   @default(true)
+  mustChangePassword Boolean   @default(false)
+  lastLoginAt        DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  store         Store?        @relation(fields: [storeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  sessions      Session[]
+  accounts      Account[]
+  importBatches ImportBatch[]
+  auditLogs     AuditLog[]
+
+  @@index([storeId, role])
+  @@map("users")
+}
+
+model Session {
+  id        String   @id @default(uuid()) @db.NVarChar(64)
+  expiresAt DateTime
+  token     String   @unique @db.NVarChar(255)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?  @db.NVarChar(64)
+  userAgent String?  @db.NVarChar(500)
+  userId    String   @db.NVarChar(64)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model Account {
+  id                    String    @id @default(uuid()) @db.NVarChar(64)
+  accountId             String    @db.NVarChar(255)
+  providerId            String    @db.NVarChar(64)
+  userId                String    @db.NVarChar(64)
+  accessToken           String?   @db.NVarChar(Max)
+  refreshToken          String?   @db.NVarChar(Max)
+  idToken               String?   @db.NVarChar(Max)
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?   @db.NVarChar(500)
+  password              String?   @db.NVarChar(500)
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([userId])
+  @@map("accounts")
+}
+
+model Verification {
+  id         String   @id @default(uuid()) @db.NVarChar(64)
+  identifier String   @db.NVarChar(255)
+  value      String   @db.NVarChar(Max)
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verifications")
+}
+
+model StoreMedicine {
+  id                   String    @id @default(uuid()) @db.NVarChar(64)
+  storeId              String    @db.NVarChar(64)
+  medicineCode         String?   @db.NVarChar(60)
+  normalizedKey        String    @db.NVarChar(280)
+  brandName            String    @db.NVarChar(180)
+  genericName          String    @db.NVarChar(220)
+  manufacturer         String?   @db.NVarChar(120)
+  dosageForm           String?   @db.NVarChar(60)
+  strength             String?   @db.NVarChar(60)
+  packSize             String?   @db.NVarChar(60)
+  category             String?   @db.NVarChar(80)
+  mrp                  Decimal?  @db.Decimal(10, 2)
+  sellingPrice         Decimal?  @db.Decimal(10, 2)
+  stockQty             Int       @default(0)
+  lowStockThreshold    Int       @default(10)
+  isAvailable          Boolean   @default(true)
+  isActive             Boolean   @default(true)
+  requiresPrescription Boolean   @default(false)
+  // Private store-only fields (never projected in public DTOs)
+  batchNumber          String?   @db.NVarChar(60)
+  expiryDate           DateTime?
+  rackLocation         String?   @db.NVarChar(60)
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([storeId, normalizedKey])
+  @@index([storeId, isActive, isAvailable, brandName])
+  @@index([storeId, isActive, genericName])
+  @@index([storeId, category])
+  @@map("store_medicines")
+}
+
+model ImportBatch {
+  id            String    @id @default(uuid()) @db.NVarChar(64)
+  storeId       String    @db.NVarChar(64)
+  uploadedById  String    @db.NVarChar(64)
+  fileName      String    @db.NVarChar(200)
+  fileSizeBytes Int
+  importMode    String    @default("UPSERT") @db.NVarChar(32)
+  status        String    @default("PREVIEW") @db.NVarChar(32)
+  totalRows     Int       @default(0)
+  insertedCount Int       @default(0)
+  updatedCount  Int       @default(0)
+  skippedCount  Int       @default(0)
+  errorCount    Int       @default(0)
+  summaryJson   String?   @db.NVarChar(Max)
+  startedAt     DateTime?
+  completedAt   DateTime?
+  createdAt     DateTime  @default(now())
+
+  store      Store            @relation(fields: [storeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  uploadedBy User             @relation(fields: [uploadedById], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  rowErrors  ImportRowError[]
+
+  @@index([storeId, createdAt(sort: Desc)])
+  @@map("import_batches")
+}
+
+model ImportRowError {
+  id            String   @id @default(uuid()) @db.NVarChar(64)
+  importBatchId String   @db.NVarChar(64)
+  storeId       String   @db.NVarChar(64)
+  rowNumber     Int
+  errorCode     String   @db.NVarChar(60)
+  errorMessage  String   @db.NVarChar(500)
+  rawRowJson    String   @db.NVarChar(Max)
+  createdAt     DateTime @default(now())
+
+  importBatch ImportBatch @relation(fields: [importBatchId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  store       Store       @relation(fields: [storeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([importBatchId, rowNumber])
+  @@index([storeId])
+  @@map("import_row_errors")
+}
+
+model AuditLog {
+  id           String   @id @default(uuid()) @db.NVarChar(64)
+  actorUserId  String?  @db.NVarChar(64)
+  actorRole    String   @db.NVarChar(32)
+  storeId      String?  @db.NVarChar(64)
+  action       String   @db.NVarChar(80)
+  entityType   String   @db.NVarChar(80)
+  entityId     String?  @db.NVarChar(64)
+  metadataJson String?  @db.NVarChar(Max)
+  ipAddress    String?  @db.NVarChar(64)
+  createdAt    DateTime @default(now())
+
+  actor User?  @relation(fields: [actorUserId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  store Store? @relation(fields: [storeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([storeId, createdAt(sort: Desc)])
+  @@index([actorUserId, createdAt(sort: Desc)])
+  @@index([createdAt(sort: Desc)])
+  @@map("audit_logs")
+}
