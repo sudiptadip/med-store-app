@@ -62,10 +62,16 @@ export async function listStoresV1(
 
   const items = await queryMany(
     `SELECT
-       s.[StoreId], s.[StoreName], s.[OwnerName], s.[Slug], s.[LogoUrl], s.[LicenseNumber], s.[GstNumber],
+       s.[StoreId], s.[StoreName], s.[OwnerName], s.[Slug], s.[LogoUrl],
+       s.[StoreType], s.[FirmName], s.[LicensedPremises], s.[DisclosureAuthority],
+       s.[LicenseNumber], s.[GstNumber],
        s.[Phone], s.[Email],
-       s.[AddressLine1], s.[AddressLine2], s.[City], s.[State], s.[PostalCode], s.[Country],
-       s.[OpeningHours], s.[IsActive], s.[IsPublicVisible], s.[ShowPricesPublicly],
+       s.[AddressLine1], s.[AddressLine2], s.[City], s.[District], s.[State], s.[PostalCode], s.[Country],
+       s.[OpeningHours],
+       s.[PharmacistName], s.[PharmacistQualification], s.[PharmacistRegNo],
+       s.[PharmacistCouncil], s.[PharmacistDutyHours], s.[PharmacistPhotoUrl],
+       s.[LastStockPublishedAt], s.[StockWeekOf],
+       s.[IsActive], s.[IsPublicVisible], s.[ShowPricesPublicly],
        s.[ShowExactQtyPublicly], s.[CreatedAt], s.[UpdatedAt],
        (SELECT COUNT_BIG(1) FROM [dbo].[StoreMedicines] sm WHERE sm.[StoreId] = s.[StoreId] AND sm.[IsActive] = 1) AS [InventoryCount],
        (SELECT COUNT_BIG(1) FROM [dbo].[StoreUsers] su WHERE su.[StoreId] = s.[StoreId] AND su.[IsActive] = 1) AS [StaffCount]
@@ -84,25 +90,40 @@ export async function listStoresV1(
 }
 
 export async function getStoreByIdV1(ctx: StoreAccessContext) {
-  const store = await queryOne(
-    `SELECT
-       s.[StoreId], s.[StoreName], s.[OwnerName], s.[Slug], s.[LogoUrl], s.[LicenseNumber], s.[GstNumber],
-       s.[Phone], s.[Email],
-       s.[AddressLine1], s.[AddressLine2], s.[City], s.[State], s.[PostalCode], s.[Country],
-       s.[OpeningHours], s.[IsActive], s.[IsPublicVisible], s.[ShowPricesPublicly],
-       s.[ShowExactQtyPublicly], s.[CreatedAt], s.[UpdatedAt],
-       (SELECT COUNT_BIG(1) FROM [dbo].[StoreMedicines] sm WHERE sm.[StoreId] = s.[StoreId] AND sm.[IsActive] = 1) AS [InventoryCount],
-       (SELECT SUM(CASE WHEN sm.[IsActive] = 1 AND sm.[IsAvailable] = 1 AND sm.[Quantity] > 0 THEN 1 ELSE 0 END) FROM [dbo].[StoreMedicines] sm WHERE sm.[StoreId] = s.[StoreId]) AS [InStockCount],
-       (SELECT SUM(CASE WHEN sm.[IsActive] = 1 AND sm.[IsAvailable] = 1 AND sm.[Quantity] > 0 AND sm.[Quantity] <= sm.[LowStockThreshold] THEN 1 ELSE 0 END) FROM [dbo].[StoreMedicines] sm WHERE sm.[StoreId] = s.[StoreId]) AS [LowStockCount],
-       (SELECT SUM(CASE WHEN sm.[IsActive] = 1 AND (sm.[IsAvailable] = 0 OR sm.[Quantity] = 0) THEN 1 ELSE 0 END) FROM [dbo].[StoreMedicines] sm WHERE sm.[StoreId] = s.[StoreId]) AS [OutOfStockCount],
-       (SELECT COUNT_BIG(1) FROM [dbo].[StoreUsers] su WHERE su.[StoreId] = s.[StoreId] AND su.[IsActive] = 1) AS [StaffCount],
-       (SELECT COUNT_BIG(1) FROM [dbo].[MedicineExcelUploads] u WHERE u.[StoreId] = s.[StoreId]) AS [UploadCount]
-     FROM [dbo].[MedicalStores] s
-     WHERE s.[StoreId] = @storeId AND s.[DeletedAt] IS NULL`,
-    [{ name: "storeId", type: sql.UniqueIdentifier, value: ctx.storeId }]
-  );
+  const [store, licences] = await Promise.all([
+    queryOne<Record<string, unknown>>(
+      `SELECT
+         s.[StoreId], s.[StoreName], s.[OwnerName], s.[Slug], s.[LogoUrl],
+         s.[StoreType], s.[FirmName], s.[LicensedPremises], s.[DisclosureAuthority],
+         s.[LicenseNumber], s.[GstNumber],
+         s.[Phone], s.[Email],
+         s.[AddressLine1], s.[AddressLine2], s.[City], s.[District], s.[State], s.[PostalCode], s.[Country],
+         s.[OpeningHours],
+         s.[PharmacistName], s.[PharmacistQualification], s.[PharmacistRegNo],
+         s.[PharmacistCouncil], s.[PharmacistDutyHours], s.[PharmacistPhotoUrl],
+         s.[LastStockPublishedAt], s.[StockWeekOf],
+         s.[IsActive], s.[IsPublicVisible], s.[ShowPricesPublicly],
+         s.[ShowExactQtyPublicly], s.[CreatedAt], s.[UpdatedAt],
+         (SELECT COUNT_BIG(1) FROM [dbo].[StoreMedicines] sm WHERE sm.[StoreId] = s.[StoreId] AND sm.[IsActive] = 1) AS [InventoryCount],
+         (SELECT SUM(CASE WHEN sm.[IsActive] = 1 AND sm.[IsAvailable] = 1 AND sm.[Quantity] > 0 THEN 1 ELSE 0 END) FROM [dbo].[StoreMedicines] sm WHERE sm.[StoreId] = s.[StoreId]) AS [InStockCount],
+         (SELECT SUM(CASE WHEN sm.[IsActive] = 1 AND sm.[IsAvailable] = 1 AND sm.[Quantity] > 0 AND sm.[Quantity] <= sm.[LowStockThreshold] THEN 1 ELSE 0 END) FROM [dbo].[StoreMedicines] sm WHERE sm.[StoreId] = s.[StoreId]) AS [LowStockCount],
+         (SELECT SUM(CASE WHEN sm.[IsActive] = 1 AND (sm.[IsAvailable] = 0 OR sm.[Quantity] = 0) THEN 1 ELSE 0 END) FROM [dbo].[StoreMedicines] sm WHERE sm.[StoreId] = s.[StoreId]) AS [OutOfStockCount],
+         (SELECT COUNT_BIG(1) FROM [dbo].[StoreUsers] su WHERE su.[StoreId] = s.[StoreId] AND su.[IsActive] = 1) AS [StaffCount],
+         (SELECT COUNT_BIG(1) FROM [dbo].[MedicineExcelUploads] u WHERE u.[StoreId] = s.[StoreId]) AS [UploadCount]
+       FROM [dbo].[MedicalStores] s
+       WHERE s.[StoreId] = @storeId AND s.[DeletedAt] IS NULL`,
+      [{ name: "storeId", type: sql.UniqueIdentifier, value: ctx.storeId }]
+    ),
+    queryMany(
+      `SELECT [LicenceId], [LicenceNumber], [FormType], [LicenceHolder], [ValidFrom], [ValidUntil], [Status]
+       FROM [dbo].[StoreLicences]
+       WHERE [StoreId] = @storeId
+       ORDER BY [FormType] DESC, [LicenceNumber] ASC`,
+      [{ name: "storeId", type: sql.UniqueIdentifier, value: ctx.storeId }]
+    ),
+  ]);
   if (!store) throw ApiError.notFound("Medical store not found.");
-  return store;
+  return { ...store, Licences: licences };
 }
 
 export async function createStoreWithAdminV1(params: {
@@ -149,19 +170,31 @@ export async function createStoreWithAdminV1(params: {
 
     const storeRow = await queryOne<{ StoreId: string; Slug: string; StoreName: string }>(
       `INSERT INTO [dbo].[MedicalStores]
-         ([StoreName], [OwnerName], [Slug], [LogoUrl], [LicenseNumber], [GstNumber], [Phone], [Email], [AddressLine1], [AddressLine2],
-          [City], [State], [PostalCode], [Country], [OpeningHours],
+         ([StoreName], [OwnerName], [Slug], [LogoUrl],
+          [StoreType], [FirmName], [LicensedPremises], [DisclosureAuthority],
+          [LicenseNumber], [GstNumber], [Phone], [Email], [AddressLine1], [AddressLine2],
+          [City], [District], [State], [PostalCode], [Country], [OpeningHours],
+          [PharmacistName], [PharmacistQualification], [PharmacistRegNo],
+          [PharmacistCouncil], [PharmacistDutyHours], [PharmacistPhotoUrl],
           [ShowPricesPublicly], [ShowExactQtyPublicly], [CreatedByUserId], [UpdatedByUserId])
        OUTPUT INSERTED.[StoreId], INSERTED.[Slug], INSERTED.[StoreName]
        VALUES
-         (@storeName, @ownerName, @slug, @logoUrl, @licenseNumber, @gstNumber, @phone, @email, @addressLine1, @addressLine2,
-          @city, @state, @postalCode, @country, @openingHours,
+         (@storeName, @ownerName, @slug, @logoUrl,
+          @storeType, @firmName, @licensedPremises, @disclosureAuthority,
+          @licenseNumber, @gstNumber, @phone, @email, @addressLine1, @addressLine2,
+          @city, @district, @state, @postalCode, @country, @openingHours,
+          @pharmacistName, @pharmacistQualification, @pharmacistRegNo,
+          @pharmacistCouncil, @pharmacistDutyHours, @pharmacistPhotoUrl,
           @showPricesPublicly, @showExactQtyPublicly, @actorId, @actorId)`,
       [
         { name: "storeName", type: sql.NVarChar(150), value: input.storeName },
         { name: "ownerName", type: sql.NVarChar(120), value: input.ownerName ?? input.adminFullName },
         { name: "slug", type: sql.NVarChar(80), value: input.slug },
         { name: "logoUrl", type: sql.NVarChar(500), value: input.logoUrl ?? null },
+        { name: "storeType", type: sql.NVarChar(100), value: input.storeType ?? null },
+        { name: "firmName", type: sql.NVarChar(150), value: input.firmName ?? input.storeName },
+        { name: "licensedPremises", type: sql.NVarChar(350), value: input.licensedPremises ?? null },
+        { name: "disclosureAuthority", type: sql.NVarChar(200), value: input.disclosureAuthority ?? null },
         { name: "licenseNumber", type: sql.NVarChar(80), value: input.licenseNumber ?? null },
         { name: "gstNumber", type: sql.NVarChar(30), value: input.gstNumber ?? null },
         { name: "phone", type: sql.NVarChar(30), value: input.phone ?? null },
@@ -169,16 +202,43 @@ export async function createStoreWithAdminV1(params: {
         { name: "addressLine1", type: sql.NVarChar(250), value: input.addressLine1 ?? null },
         { name: "addressLine2", type: sql.NVarChar(250), value: input.addressLine2 ?? null },
         { name: "city", type: sql.NVarChar(80), value: input.city ?? null },
+        { name: "district", type: sql.NVarChar(80), value: input.district ?? null },
         { name: "state", type: sql.NVarChar(80), value: input.state ?? null },
         { name: "postalCode", type: sql.NVarChar(20), value: input.postalCode ?? null },
         { name: "country", type: sql.NVarChar(50), value: input.country },
         { name: "openingHours", type: sql.NVarChar(150), value: input.openingHours ?? null },
+        { name: "pharmacistName", type: sql.NVarChar(120), value: input.pharmacistName ?? null },
+        { name: "pharmacistQualification", type: sql.NVarChar(80), value: input.pharmacistQualification ?? null },
+        { name: "pharmacistRegNo", type: sql.NVarChar(80), value: input.pharmacistRegNo ?? null },
+        { name: "pharmacistCouncil", type: sql.NVarChar(150), value: input.pharmacistCouncil ?? null },
+        { name: "pharmacistDutyHours", type: sql.NVarChar(100), value: input.pharmacistDutyHours ?? null },
+        { name: "pharmacistPhotoUrl", type: sql.NVarChar(500), value: input.pharmacistPhotoUrl ?? null },
         { name: "showPricesPublicly", type: sql.Bit, value: input.showPricesPublicly },
         { name: "showExactQtyPublicly", type: sql.Bit, value: input.showExactQtyPublicly },
         { name: "actorId", type: sql.UniqueIdentifier, value: actor.userId },
       ],
       tx
     );
+
+    if (input.licences && input.licences.length > 0) {
+      for (const lic of input.licences) {
+        await executeQuery(
+          `INSERT INTO [dbo].[StoreLicences]
+             ([StoreId], [LicenceNumber], [FormType], [LicenceHolder], [ValidFrom], [ValidUntil], [Status])
+           VALUES (@storeId, @num, @form, @holder, @validFrom, @validUntil, @status)`,
+          [
+            { name: "storeId", type: sql.UniqueIdentifier, value: storeRow!.StoreId },
+            { name: "num", type: sql.NVarChar(80), value: lic.licenceNumber },
+            { name: "form", type: sql.NVarChar(40), value: lic.formType },
+            { name: "holder", type: sql.NVarChar(150), value: lic.licenceHolder },
+            { name: "validFrom", type: sql.Date, value: lic.validFrom ? new Date(`${lic.validFrom}T00:00:00Z`) : null },
+            { name: "validUntil", type: sql.Date, value: lic.validUntil ? new Date(`${lic.validUntil}T00:00:00Z`) : null },
+            { name: "status", type: sql.NVarChar(30), value: lic.status || "Active" },
+          ],
+          tx
+        );
+      }
+    }
 
     const userRow = await queryOne<{ UserId: string; Email: string; FullName: string }>(
       `INSERT INTO [dbo].[Users]
@@ -279,6 +339,10 @@ export async function updateStoreV1(params: {
     ["ownerName", "OwnerName", sql.NVarChar(120)],
     ["slug", "Slug", sql.NVarChar(80)],
     ["logoUrl", "LogoUrl", sql.NVarChar(500)],
+    ["storeType", "StoreType", sql.NVarChar(100)],
+    ["firmName", "FirmName", sql.NVarChar(150)],
+    ["licensedPremises", "LicensedPremises", sql.NVarChar(350)],
+    ["disclosureAuthority", "DisclosureAuthority", sql.NVarChar(200)],
     ["licenseNumber", "LicenseNumber", sql.NVarChar(80)],
     ["gstNumber", "GstNumber", sql.NVarChar(30)],
     ["phone", "Phone", sql.NVarChar(30)],
@@ -286,10 +350,17 @@ export async function updateStoreV1(params: {
     ["addressLine1", "AddressLine1", sql.NVarChar(250)],
     ["addressLine2", "AddressLine2", sql.NVarChar(250)],
     ["city", "City", sql.NVarChar(80)],
+    ["district", "District", sql.NVarChar(80)],
     ["state", "State", sql.NVarChar(80)],
     ["postalCode", "PostalCode", sql.NVarChar(20)],
     ["country", "Country", sql.NVarChar(50)],
     ["openingHours", "OpeningHours", sql.NVarChar(150)],
+    ["pharmacistName", "PharmacistName", sql.NVarChar(120)],
+    ["pharmacistQualification", "PharmacistQualification", sql.NVarChar(80)],
+    ["pharmacistRegNo", "PharmacistRegNo", sql.NVarChar(80)],
+    ["pharmacistCouncil", "PharmacistCouncil", sql.NVarChar(150)],
+    ["pharmacistDutyHours", "PharmacistDutyHours", sql.NVarChar(100)],
+    ["pharmacistPhotoUrl", "PharmacistPhotoUrl", sql.NVarChar(500)],
     ["isPublicVisible", "IsPublicVisible", sql.Bit()],
     ["showPricesPublicly", "ShowPricesPublicly", sql.Bit()],
     ["showExactQtyPublicly", "ShowExactQtyPublicly", sql.Bit()],
@@ -307,13 +378,47 @@ export async function updateStoreV1(params: {
     }
   }
 
-  const updated = await queryOne(
-    `UPDATE [dbo].[MedicalStores]
-     SET ${sets.join(", ")}
-     OUTPUT INSERTED.*
-     WHERE [StoreId] = @storeId`,
-    sqlParams
-  );
+  const updated = await withTransaction(async (tx) => {
+    const row = await queryOne(
+      `UPDATE [dbo].[MedicalStores]
+       SET ${sets.join(", ")}
+       OUTPUT INSERTED.*
+       WHERE [StoreId] = @storeId`,
+      sqlParams,
+      tx
+    );
+
+    if (input.licences !== undefined) {
+      await executeQuery(
+        `DELETE FROM [dbo].[StoreLicences] WHERE [StoreId] = @storeId`,
+        [{ name: "storeId", type: sql.UniqueIdentifier, value: ctx.storeId }],
+        tx
+      );
+      const seenNumbers = new Set<string>();
+      for (const lic of input.licences) {
+        const norm = lic.licenceNumber.trim().toUpperCase();
+        if (!norm || seenNumbers.has(norm)) continue;
+        seenNumbers.add(norm);
+        await executeQuery(
+          `INSERT INTO [dbo].[StoreLicences]
+             ([StoreId], [LicenceNumber], [FormType], [LicenceHolder], [ValidFrom], [ValidUntil], [Status])
+           VALUES (@storeId, @num, @form, @holder, @validFrom, @validUntil, @status)`,
+          [
+            { name: "storeId", type: sql.UniqueIdentifier, value: ctx.storeId },
+            { name: "num", type: sql.NVarChar(80), value: lic.licenceNumber.trim() },
+            { name: "form", type: sql.NVarChar(40), value: lic.formType.trim() },
+            { name: "holder", type: sql.NVarChar(150), value: lic.licenceHolder.trim() },
+            { name: "validFrom", type: sql.Date, value: lic.validFrom ? new Date(`${lic.validFrom}T00:00:00Z`) : null },
+            { name: "validUntil", type: sql.Date, value: lic.validUntil ? new Date(`${lic.validUntil}T00:00:00Z`) : null },
+            { name: "status", type: sql.NVarChar(30), value: (lic.status || "Active").trim() },
+          ],
+          tx
+        );
+      }
+    }
+
+    return row;
+  });
 
   await recordAuditLog({
     storeId: ctx.storeId,

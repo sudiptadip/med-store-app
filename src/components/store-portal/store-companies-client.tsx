@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Search, Factory, RefreshCw, Plus, Pencil, Trash2, X, Globe } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "react-toastify";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -210,7 +210,7 @@ export function StoreCompaniesClient({
                   </div>
                   <CardTitle className="mt-3 text-base">{comp.CompanyName}</CardTitle>
                   <CardDescription>
-                    {[comp.ShortCode, comp.Country].filter(Boolean).join(" · ") || `Slug: ${comp.Slug}`}
+                    {[comp.ShortCode, comp.Country].filter(Boolean).join(" Â· ") || `Slug: ${comp.Slug}`}
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="flex items-center justify-between border-t border-border pt-3 text-xs">
@@ -225,7 +225,7 @@ export function StoreCompaniesClient({
                       Website
                     </a>
                   ) : (
-                    <span className="text-muted-foreground">—</span>
+                    <span className="text-muted-foreground">â€”</span>
                   )}
 
                   {canManage && isOwnStore ? (

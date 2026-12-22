@@ -46,6 +46,25 @@ function isSameOrigin(originHeader: string, request: NextRequest): boolean {
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  // Root entry: no public home page or store directory (redirect directly to login or portal)
+  if (pathname === "/") {
+    const hasV1Cookie = Boolean(request.cookies.get(SESSION_COOKIE_NAME)?.value);
+    const hasBetterAuthCookie = Boolean(getSessionCookie(request));
+    if (!hasV1Cookie && !hasBetterAuthCookie) {
+      return NextResponse.redirect(new URL("/login", request.url));
+    }
+    return NextResponse.next();
+  }
+
+  // Legacy /s/<slug> URL redirects cleanly to the isolated /store/<slug> storefront
+  if (pathname.startsWith("/s/")) {
+    const slug = pathname.slice(3).split("/")[0];
+    if (slug) {
+      return NextResponse.redirect(new URL(`/store/${encodeURIComponent(slug)}`, request.url));
+    }
+    return NextResponse.redirect(new URL("/login", request.url));
+  }
+
   // CSRF check for mutating API requests when Origin header is present
   if (pathname.startsWith("/api/v1/") && MUTATING_METHODS.has(request.method)) {
     const origin = request.headers.get("origin");
@@ -91,5 +110,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/api/v1/:path*", "/admin/:path*", "/store", "/store/:path*", "/change-password"],
+  matcher: ["/", "/s/:path*", "/api/v1/:path*", "/admin/:path*", "/store", "/store/:path*", "/change-password"],
 };

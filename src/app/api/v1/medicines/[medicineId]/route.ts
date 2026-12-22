@@ -19,9 +19,9 @@ export async function GET(
   context: { params: Promise<{ medicineId: string }> }
 ) {
   try {
-    await requireAuth(request);
+    const actor = await requireAuth(request);
     const { medicineId } = await context.params;
-    return ok(await getMedicineByIdV1(uuidSchema.parse(medicineId)));
+    return ok(await getMedicineByIdV1(uuidSchema.parse(medicineId), actor));
   } catch (error) {
     return handleApiError(error);
   }

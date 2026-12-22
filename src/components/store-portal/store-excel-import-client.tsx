@@ -16,7 +16,7 @@ import {
   X,
   ShieldAlert,
 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "react-toastify";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -299,7 +299,7 @@ export function StoreExcelImportClient({
       <Card>
         <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <CardTitle>Step 1 — Download Template &amp; Upload (.xlsx)</CardTitle>
+            <CardTitle>Step 1 â€” Download Template &amp; Upload (.xlsx)</CardTitle>
             <CardDescription>
               Fill in the 10-column Excel sheet, drop it below to validate every row, and preview
               before committing. Maximum file size: <strong>{maxFileSizeMb} MB</strong>.
@@ -379,7 +379,7 @@ export function StoreExcelImportClient({
                 </div>
                 <p className="text-sm font-semibold text-foreground">{selectedFile.name}</p>
                 <p className="text-xs text-muted-foreground">
-                  {formatFileSize(selectedFile.size)} · Ready for validation
+                  {formatFileSize(selectedFile.size)} Â· Ready for validation
                 </p>
                 <Button
                   type="button"
@@ -406,7 +406,7 @@ export function StoreExcelImportClient({
                   to browse
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  Up to 25,000 rows · Max {maxFileSizeMb} MB · Validates required fields, dates,
+                  Up to 25,000 rows Â· Max {maxFileSizeMb} MB Â· Validates required fields, dates,
                   MRP/SellingPrice, and duplicates
                 </p>
               </div>
@@ -434,10 +434,10 @@ export function StoreExcelImportClient({
             <div>
               <CardTitle className="flex items-center gap-2 text-emerald-900">
                 <CheckCircle2 className="h-5 w-5 text-emerald-700" />
-                Import Summary — {lastSummary.FileName}
+                Import Summary â€” {lastSummary.FileName}
               </CardTitle>
               <CardDescription className="text-emerald-800/80">
-                Strategy: {lastSummary.duplicateStrategy.replace(/_/g, " ")} · Status:{" "}
+                Strategy: {lastSummary.duplicateStrategy.replace(/_/g, " ")} Â· Status:{" "}
                 <Badge variant={statusVariant(lastSummary.Status)}>{lastSummary.Status}</Badge>
               </CardDescription>
             </div>
@@ -502,7 +502,7 @@ export function StoreExcelImportClient({
             <div>
               <CardTitle className="flex items-center gap-2">
                 <FileSpreadsheet className="h-5 w-5 text-primary" />
-                Step 2 — Preview &amp; Confirm: {preview.fileName}
+                Step 2 â€” Preview &amp; Confirm: {preview.fileName}
               </CardTitle>
               <CardDescription>
                 Review valid and invalid rows below, choose how to handle existing store records,
@@ -712,14 +712,14 @@ export function StoreExcelImportClient({
                               {row.genericName}
                             </TableCell>
                             <TableCell className="text-xs">
-                              <p>{row.manufacturer || "—"}</p>
-                              <p className="text-muted-foreground">{row.category || "—"}</p>
+                              <p>{row.manufacturer || "â€”"}</p>
+                              <p className="text-muted-foreground">{row.category || "â€”"}</p>
                             </TableCell>
                             <TableCell className="font-mono text-xs">
-                              {row.batchNumber || "—"}
+                              {row.batchNumber || "â€”"}
                             </TableCell>
                             <TableCell className="whitespace-nowrap text-xs">
-                              {row.expiryDate || "—"}
+                              {row.expiryDate || "â€”"}
                             </TableCell>
                             <TableCell className="text-right tabular-nums text-xs">
                               <span className="font-semibold">{row.stockQty}</span>
@@ -778,8 +778,8 @@ export function StoreExcelImportClient({
                             </Badge>
                           </TableCell>
                           <TableCell className="text-xs text-muted-foreground">
-                            {err.medicineName || "—"}
-                            {err.batchNumber ? ` · ${err.batchNumber}` : ""}
+                            {err.medicineName || "â€”"}
+                            {err.batchNumber ? ` Â· ${err.batchNumber}` : ""}
                           </TableCell>
                           <TableCell className="text-sm text-foreground">
                             {err.errorMessage}
@@ -866,7 +866,7 @@ export function StoreExcelImportClient({
                       <TableCell>
                         <p className="font-medium text-foreground">{up.FileName}</p>
                         <p className="text-xs text-muted-foreground">
-                          {formatFileSize(Number(up.FileSizeBytes || 0))} · {up.UploadedByName}
+                          {formatFileSize(Number(up.FileSizeBytes || 0))} Â· {up.UploadedByName}
                         </p>
                       </TableCell>
                       <TableCell className="text-xs">{up.ImportMode}</TableCell>

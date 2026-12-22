@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Store, ArrowLeft } from "lucide-react";
+import { Store } from "lucide-react";
 
 export default function StoreNotFound() {
   return (
@@ -10,16 +10,15 @@ export default function StoreNotFound() {
         </div>
         <h1 className="mt-4 text-xl font-semibold text-foreground">Medical store not found</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          This store link may be incorrect, temporarily hidden, or no longer active. Please double-check
-          the URL with your pharmacy.
+          This store link may be incorrect, temporarily hidden, or no longer active. Please
+          double-check the URL with your pharmacy.
         </p>
         <div className="mt-6">
           <Link
-            href="/"
-            className="inline-flex h-9 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-teal-800"
+            href="/login"
+            className="inline-flex h-9 items-center justify-center rounded-lg bg-primary px-5 text-sm font-medium text-primary-foreground hover:bg-teal-800"
           >
-            <ArrowLeft className="h-4 w-4" />
-            Return home
+            Store login
           </Link>
         </div>
       </div>

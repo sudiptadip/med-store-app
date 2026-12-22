@@ -11,7 +11,7 @@ import {
   XCircle,
   Package,
 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "react-toastify";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -175,7 +175,7 @@ export function StoreReportsClient({
             <div>
               <p className="text-xs text-muted-foreground">Total Batches</p>
               <p className="mt-1 text-2xl font-bold tabular-nums">
-                {stats ? Number(stats.TotalBatches ?? 0) : "—"}
+                {stats ? Number(stats.TotalBatches ?? 0) : "â€”"}
               </p>
             </div>
             <Package className="h-5 w-5 text-primary" />
@@ -186,7 +186,7 @@ export function StoreReportsClient({
             <div>
               <p className="text-xs text-muted-foreground">Expiring (90d)</p>
               <p className="mt-1 text-2xl font-bold tabular-nums text-orange-700">
-                {stats ? Number(stats.ExpiringIn90Days ?? 0) : "—"}
+                {stats ? Number(stats.ExpiringIn90Days ?? 0) : "â€”"}
               </p>
             </div>
             <CalendarClock className="h-5 w-5 text-orange-600" />
@@ -197,7 +197,7 @@ export function StoreReportsClient({
             <div>
               <p className="text-xs text-muted-foreground">Low Stock</p>
               <p className="mt-1 text-2xl font-bold tabular-nums text-amber-700">
-                {stats ? Number(stats.LowStockBatches ?? 0) : "—"}
+                {stats ? Number(stats.LowStockBatches ?? 0) : "â€”"}
               </p>
             </div>
             <AlertTriangle className="h-5 w-5 text-amber-600" />
@@ -208,7 +208,7 @@ export function StoreReportsClient({
             <div>
               <p className="text-xs text-muted-foreground">Out of Stock</p>
               <p className="mt-1 text-2xl font-bold tabular-nums text-rose-700">
-                {stats ? Number(stats.OutOfStockBatches ?? 0) : "—"}
+                {stats ? Number(stats.OutOfStockBatches ?? 0) : "â€”"}
               </p>
             </div>
             <XCircle className="h-5 w-5 text-rose-600" />
@@ -308,16 +308,16 @@ export function StoreReportsClient({
                     <p className="text-xs text-muted-foreground">{row.GenericName}</p>
                   </TableCell>
                   <TableCell className="text-xs text-muted-foreground">
-                    {row.CategoryName || "—"}
+                    {row.CategoryName || "â€”"}
                   </TableCell>
-                  <TableCell className="font-mono text-xs">{row.BatchNumber || "—"}</TableCell>
+                  <TableCell className="font-mono text-xs">{row.BatchNumber || "â€”"}</TableCell>
                   <TableCell className="whitespace-nowrap text-xs">
                     {row.ExpiryDate ? (
                       <Badge variant={tab === "expiring" ? "danger" : "secondary"}>
                         {formatDate(row.ExpiryDate)}
                       </Badge>
                     ) : (
-                      "—"
+                      "â€”"
                     )}
                   </TableCell>
                   <TableCell className="text-right tabular-nums font-medium">

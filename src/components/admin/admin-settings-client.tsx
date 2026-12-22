@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ShieldCheck, KeyRound, Laptop, LogOut } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "react-toastify";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -72,8 +72,8 @@ export function AdminSettingsClient() {
         </CardHeader>
         <CardContent className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-sm font-semibold text-foreground">{user?.fullName || "—"}</p>
-            <p className="text-xs font-mono text-muted-foreground">{user?.email || "—"}</p>
+            <p className="text-sm font-semibold text-foreground">{user?.fullName || "â€”"}</p>
+            <p className="text-xs font-mono text-muted-foreground">{user?.email || "â€”"}</p>
             <div className="mt-2 flex gap-1.5">
               {(user?.roles ?? []).map((r) => (
                 <Badge key={r} variant="info">{r}</Badge>

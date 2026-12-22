@@ -12,7 +12,7 @@ import {
   XCircle,
   ArrowRight,
 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "react-toastify";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -148,7 +148,7 @@ export function ExcelImportWizard() {
       <Card>
         <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <CardTitle>Step 1 — Upload &amp; Validate Excel File</CardTitle>
+            <CardTitle>Step 1 â€” Upload &amp; Validate Excel File</CardTitle>
             <CardDescription>
               Upload a `.xlsx` file (max 10 MB / 25,000 rows). We validate every row before updating
               your live inventory.
@@ -222,7 +222,7 @@ export function ExcelImportWizard() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
               <FileSpreadsheet className="h-5 w-5 text-primary" />
-              Step 2 — Preview &amp; Confirm Commit
+              Step 2 â€” Preview &amp; Confirm Commit
             </CardTitle>
             <CardDescription>
               Review the validation summary for <span className="font-medium">{preview.fileName}</span>{" "}
@@ -309,11 +309,11 @@ export function ExcelImportWizard() {
                           {r.genericName}
                         </TableCell>
                         <TableCell className="text-xs text-muted-foreground">
-                          {[r.strength, r.dosageForm].filter(Boolean).join(" · ") || "—"}
+                          {[r.strength, r.dosageForm].filter(Boolean).join(" Â· ") || "â€”"}
                         </TableCell>
                         <TableCell className="tabular-nums font-medium">{r.stockQty}</TableCell>
                         <TableCell className="tabular-nums text-xs">
-                          {r.sellingPrice ?? r.mrp ?? "—"}
+                          {r.sellingPrice ?? r.mrp ?? "â€”"}
                         </TableCell>
                       </TableRow>
                     ))}
@@ -358,8 +358,8 @@ export function ExcelImportWizard() {
                   Import finished ({commitResult.status})
                 </p>
                 <p className="mt-0.5 text-xs text-muted-foreground">
-                  Inserted: <strong>{commitResult.insertedCount}</strong> · Updated:{" "}
-                  <strong>{commitResult.updatedCount}</strong> · Errors:{" "}
+                  Inserted: <strong>{commitResult.insertedCount}</strong> Â· Updated:{" "}
+                  <strong>{commitResult.updatedCount}</strong> Â· Errors:{" "}
                   <strong>{commitResult.errorCount}</strong>
                 </p>
               </div>
@@ -413,7 +413,7 @@ export function ExcelImportWizard() {
                   <TableCell>
                     <p className="font-medium text-foreground">{batch.fileName}</p>
                     <p className="text-xs text-muted-foreground">
-                      {formatFileSize(batch.fileSizeBytes)} · {batch.uploadedBy.name}
+                      {formatFileSize(batch.fileSizeBytes)} Â· {batch.uploadedBy.name}
                     </p>
                   </TableCell>
                   <TableCell className="text-xs">{batch.importMode}</TableCell>

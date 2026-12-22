@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Search, Package, Plus, Trash2, Pencil, Download, FileSpreadsheet } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "react-toastify";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
@@ -149,10 +149,10 @@ export function InventoryTable() {
             }}
           >
             <option value="updated_desc">Recently updated</option>
-            <option value="name_asc">Name (A–Z)</option>
-            <option value="name_desc">Name (Z–A)</option>
-            <option value="stock_asc">Stock (Low→High)</option>
-            <option value="stock_desc">Stock (High→Low)</option>
+            <option value="name_asc">Name (Aâ€“Z)</option>
+            <option value="name_desc">Name (Zâ€“A)</option>
+            <option value="stock_asc">Stock (Lowâ†’High)</option>
+            <option value="stock_desc">Stock (Highâ†’Low)</option>
           </Select>
 
           <a
@@ -242,7 +242,7 @@ export function InventoryTable() {
                     </TableCell>
                     <TableCell className="text-xs text-muted-foreground">
                       <p className="text-foreground">
-                        {[med.dosageForm, med.strength].filter(Boolean).join(" · ") || "—"}
+                        {[med.dosageForm, med.strength].filter(Boolean).join(" Â· ") || "â€”"}
                       </p>
                       <p>{med.packSize || ""}</p>
                     </TableCell>
@@ -264,7 +264,7 @@ export function InventoryTable() {
                       )}
                     </TableCell>
                     <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
-                      <p>{med.rackLocation ? `Rack ${med.rackLocation}` : "—"}</p>
+                      <p>{med.rackLocation ? `Rack ${med.rackLocation}` : "â€”"}</p>
                       <p>{med.expiryDate ? `Exp ${formatDate(med.expiryDate)}` : ""}</p>
                     </TableCell>
                     <TableCell>

@@ -23,7 +23,7 @@ import {
   BarChart3,
   PlusCircle,
 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "react-toastify";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 

@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
+import { toast } from "react-toastify";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,6 +24,7 @@ interface ExistingInventory {
   Quantity: number;
   LowStockThreshold: number;
   MRP: number | null;
+  PTR: number | null;
   SellingPrice: number | null;
   IsAvailable: boolean;
   RackLocation: string | null;
@@ -58,6 +59,7 @@ export function StoreMedicineFormClient({
   const [quantity, setQuantity] = React.useState("0");
   const [lowStockThreshold, setLowStockThreshold] = React.useState("10");
   const [mrp, setMrp] = React.useState("");
+  const [ptr, setPtr] = React.useState("");
   const [sellingPrice, setSellingPrice] = React.useState("");
   const [isAvailable, setIsAvailable] = React.useState(true);
   const [rackLocation, setRackLocation] = React.useState("");
@@ -118,6 +120,7 @@ export function StoreMedicineFormClient({
     setQuantity(String(item.Quantity));
     setLowStockThreshold(String(item.LowStockThreshold));
     setMrp(item.MRP !== null ? String(item.MRP) : "");
+    setPtr(item.PTR !== null && item.PTR !== undefined ? String(item.PTR) : "");
     setSellingPrice(item.SellingPrice !== null ? String(item.SellingPrice) : "");
     setIsAvailable(item.IsAvailable);
     setRackLocation(item.RackLocation ?? "");
@@ -139,6 +142,7 @@ export function StoreMedicineFormClient({
             quantity: Number(quantity),
             lowStockThreshold: Number(lowStockThreshold),
             mrp: mrp === "" ? null : Number(mrp),
+            ptr: ptr === "" ? null : Number(ptr),
             sellingPrice: sellingPrice === "" ? null : Number(sellingPrice),
             isAvailable,
             rackLocation: rackLocation || null,
@@ -196,6 +200,7 @@ export function StoreMedicineFormClient({
             quantity: Number(quantity),
             lowStockThreshold: Number(lowStockThreshold),
             mrp: mrp === "" ? null : Number(mrp),
+            ptr: ptr === "" ? null : Number(ptr),
             sellingPrice: sellingPrice === "" ? null : Number(sellingPrice),
             isAvailable,
             rackLocation: rackLocation || null,
@@ -260,7 +265,7 @@ export function StoreMedicineFormClient({
                   <option value="">Choose a medicine...</option>
                   {(catalogQuery.data?.data ?? []).map((m) => (
                     <option key={m.MedicineId} value={m.MedicineId}>
-                      {m.BrandName} — {m.GenericName} {m.Strength ? `(${m.Strength})` : ""}
+                      {m.BrandName} â€” {m.GenericName} {m.Strength ? `(${m.Strength})` : ""}
                     </option>
                   ))}
                 </Select>
@@ -369,11 +374,15 @@ export function StoreMedicineFormClient({
               <Input id="rackLocation" placeholder="e.g. A-04" value={rackLocation} onChange={(e) => setRackLocation(e.target.value)} />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="mrp">MRP</Label>
+              <Label htmlFor="mrp">MRP (â‚¹)</Label>
               <Input id="mrp" type="number" step="0.01" min={0} placeholder="0.00" value={mrp} onChange={(e) => setMrp(e.target.value)} />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="sellingPrice">Selling Price</Label>
+              <Label htmlFor="ptr">PTR â€” Purchase Rate (â‚¹)</Label>
+              <Input id="ptr" type="number" step="0.01" min={0} placeholder="0.00" value={ptr} onChange={(e) => setPtr(e.target.value)} />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="sellingPrice">PTC / Selling Price (â‚¹)</Label>
               <Input id="sellingPrice" type="number" step="0.01" min={0} placeholder="0.00" value={sellingPrice} onChange={(e) => setSellingPrice(e.target.value)} />
             </div>
             <div className="space-y-1.5">

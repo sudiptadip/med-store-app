@@ -17,7 +17,7 @@ import {
   QrCode,
 } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
-import { toast } from "sonner";
+import { toast } from "react-toastify";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -287,7 +287,7 @@ export function StoreDashboardClient({
                         {item.BrandName}
                       </Link>
                       <p className="truncate text-xs text-muted-foreground">
-                        {item.GenericName} {item.BatchNumber ? `· Batch ${item.BatchNumber}` : ""}
+                        {item.GenericName} {item.BatchNumber ? `Â· Batch ${item.BatchNumber}` : ""}
                       </p>
                     </div>
                     <Badge variant="warning" className="tabular-nums">
@@ -325,7 +325,7 @@ export function StoreDashboardClient({
                         {item.BrandName}
                       </Link>
                       <p className="text-xs text-muted-foreground">
-                        Batch {item.BatchNumber || "—"} · Qty {item.Quantity}
+                        Batch {item.BatchNumber || "â€”"} Â· Qty {item.Quantity}
                       </p>
                     </div>
                     <Badge variant="danger">{formatDate(item.ExpiryDate)}</Badge>
@@ -361,7 +361,7 @@ export function StoreDashboardClient({
                       {row.BrandName}
                     </Link>
                     <p className="truncate text-xs text-muted-foreground">
-                      {row.GenericName} {row.BatchNumber ? `· Batch ${row.BatchNumber}` : ""} · by{" "}
+                      {row.GenericName} {row.BatchNumber ? `Â· Batch ${row.BatchNumber}` : ""} Â· by{" "}
                       {row.UpdatedByName || "Store User"}
                     </p>
                   </div>

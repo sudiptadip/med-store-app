@@ -24,11 +24,35 @@ const SORT_COLS: Record<string, string> = {
   updatedAt: "m.[UpdatedAt]",
 };
 
-export async function listMedicinesV1(query: z.output<typeof listMedicinesQuerySchema>) {
+export async function listMedicinesV1(
+  query: z.output<typeof listMedicinesQuerySchema>,
+  actor?: AuthActor
+) {
+  const isSuperAdmin = actor ? hasRole(actor, "SUPER_ADMIN") : false;
+  const actorStoreId = !isSuperAdmin ? (actor?.stores[0]?.storeId ?? null) : null;
+
   const where: string[] = ["m.[IsActive] = @isActive"];
   const params: SqlParam[] = [
     { name: "isActive", type: sql.Bit, value: query.isActive },
   ];
+
+  // Strict franchise isolation: non-super-admins never see medicines created privately by other stores
+  if (!isSuperAdmin) {
+    if (!actorStoreId) {
+      return { items: [], total: 0 };
+    }
+    params.push({ name: "actorStoreId", type: sql.UniqueIdentifier, value: actorStoreId });
+    where.push(`(
+      EXISTS (SELECT 1 FROM [dbo].[StoreMedicines] sm WHERE sm.[MedicineId] = m.[MedicineId] AND sm.[StoreId] = @actorStoreId)
+      OR EXISTS (SELECT 1 FROM [dbo].[StoreUsers] su WHERE su.[UserId] = m.[CreatedByUserId] AND su.[StoreId] = @actorStoreId)
+      OR m.[CreatedByUserId] IS NULL
+      OR EXISTS (
+        SELECT 1 FROM [dbo].[UserRoles] ur
+        INNER JOIN [dbo].[Roles] r ON r.[RoleId] = ur.[RoleId]
+        WHERE ur.[UserId] = m.[CreatedByUserId] AND r.[RoleCode] = N'SUPER_ADMIN'
+      )
+    )`);
+  }
 
   if (query.categoryId) {
     where.push("m.[CategoryId] = @categoryId");
@@ -55,6 +79,13 @@ export async function listMedicinesV1(query: z.output<typeof listMedicinesQueryS
   const sortDir = query.sortDir === "desc" ? "DESC" : "ASC";
   const offset = (query.page - 1) * query.pageSize;
 
+  const catJoinCond = isSuperAdmin
+    ? "cat.[CategoryId] = m.[CategoryId]"
+    : "cat.[CategoryId] = m.[CategoryId] AND (cat.[StoreId] IS NULL OR cat.[StoreId] = @actorStoreId)";
+  const compJoinCond = isSuperAdmin
+    ? "comp.[CompanyId] = m.[CompanyId]"
+    : "comp.[CompanyId] = m.[CompanyId] AND (comp.[StoreId] IS NULL OR comp.[StoreId] = @actorStoreId)";
+
   const countRow = await queryOne<{ Total: number }>(
     `SELECT COUNT_BIG(1) AS Total FROM [dbo].[Medicines] m WHERE ${whereSql}`,
     params
@@ -64,12 +95,12 @@ export async function listMedicinesV1(query: z.output<typeof listMedicinesQueryS
     `SELECT
        m.[MedicineId], m.[BrandName], m.[GenericName], m.[DosageForm], m.[Strength],
        m.[PackSize], m.[Barcode], m.[RequiresPrescription], m.[Description], m.[IsActive],
-       m.[CategoryId], cat.[CategoryName],
-       m.[CompanyId], comp.[CompanyName],
+       cat.[CategoryId], cat.[CategoryName],
+       comp.[CompanyId], comp.[CompanyName],
        m.[CreatedAt], m.[UpdatedAt]
      FROM [dbo].[Medicines] m
-     LEFT JOIN [dbo].[MedicineCategories] cat ON cat.[CategoryId] = m.[CategoryId]
-     LEFT JOIN [dbo].[MedicineCompanies] comp ON comp.[CompanyId] = m.[CompanyId]
+     LEFT JOIN [dbo].[MedicineCategories] cat ON ${catJoinCond}
+     LEFT JOIN [dbo].[MedicineCompanies] comp ON ${compJoinCond}
      WHERE ${whereSql}
      ORDER BY ${sortCol} ${sortDir}
      OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY`,
@@ -83,19 +114,49 @@ export async function listMedicinesV1(query: z.output<typeof listMedicinesQueryS
   return { items, total: Number(countRow?.Total ?? 0) };
 }
 
-export async function getMedicineByIdV1(medicineId: string) {
+export async function getMedicineByIdV1(medicineId: string, actor?: AuthActor) {
+  const isSuperAdmin = actor ? hasRole(actor, "SUPER_ADMIN") : false;
+  const actorStoreId = !isSuperAdmin ? (actor?.stores[0]?.storeId ?? null) : null;
+
+  if (!isSuperAdmin && !actorStoreId) {
+    throw ApiError.notFound("Medicine not found.");
+  }
+
+  const params: SqlParam[] = [
+    { name: "medicineId", type: sql.UniqueIdentifier, value: medicineId },
+  ];
+  let scopeSql = "";
+  let catJoinCond = "cat.[CategoryId] = m.[CategoryId]";
+  let compJoinCond = "comp.[CompanyId] = m.[CompanyId]";
+
+  if (!isSuperAdmin && actorStoreId) {
+    params.push({ name: "actorStoreId", type: sql.UniqueIdentifier, value: actorStoreId });
+    scopeSql = `AND (
+      EXISTS (SELECT 1 FROM [dbo].[StoreMedicines] sm WHERE sm.[MedicineId] = m.[MedicineId] AND sm.[StoreId] = @actorStoreId)
+      OR EXISTS (SELECT 1 FROM [dbo].[StoreUsers] su WHERE su.[UserId] = m.[CreatedByUserId] AND su.[StoreId] = @actorStoreId)
+      OR m.[CreatedByUserId] IS NULL
+      OR EXISTS (
+        SELECT 1 FROM [dbo].[UserRoles] ur
+        INNER JOIN [dbo].[Roles] r ON r.[RoleId] = ur.[RoleId]
+        WHERE ur.[UserId] = m.[CreatedByUserId] AND r.[RoleCode] = N'SUPER_ADMIN'
+      )
+    )`;
+    catJoinCond = "cat.[CategoryId] = m.[CategoryId] AND (cat.[StoreId] IS NULL OR cat.[StoreId] = @actorStoreId)";
+    compJoinCond = "comp.[CompanyId] = m.[CompanyId] AND (comp.[StoreId] IS NULL OR comp.[StoreId] = @actorStoreId)";
+  }
+
   const row = await queryOne(
     `SELECT
        m.[MedicineId], m.[BrandName], m.[GenericName], m.[DosageForm], m.[Strength],
        m.[PackSize], m.[Barcode], m.[RequiresPrescription], m.[Description], m.[IsActive],
-       m.[CategoryId], cat.[CategoryName],
-       m.[CompanyId], comp.[CompanyName],
+       cat.[CategoryId], cat.[CategoryName],
+       comp.[CompanyId], comp.[CompanyName],
        m.[CreatedAt], m.[UpdatedAt]
      FROM [dbo].[Medicines] m
-     LEFT JOIN [dbo].[MedicineCategories] cat ON cat.[CategoryId] = m.[CategoryId]
-     LEFT JOIN [dbo].[MedicineCompanies] comp ON comp.[CompanyId] = m.[CompanyId]
-     WHERE m.[MedicineId] = @medicineId`,
-    [{ name: "medicineId", type: sql.UniqueIdentifier, value: medicineId }]
+     LEFT JOIN [dbo].[MedicineCategories] cat ON ${catJoinCond}
+     LEFT JOIN [dbo].[MedicineCompanies] comp ON ${compJoinCond}
+     WHERE m.[MedicineId] = @medicineId ${scopeSql}`,
+    params
   );
   if (!row) throw ApiError.notFound("Medicine not found.");
   return row;
@@ -108,6 +169,29 @@ export async function createMedicineV1(params: {
   userAgent: string | null;
 }) {
   const { input, actor } = params;
+  const isSuperAdmin = hasRole(actor, "SUPER_ADMIN");
+  const actorStoreId = actor.stores[0]?.storeId ?? null;
+
+  // Prevent attaching another franchise's private category or company
+  if (!isSuperAdmin && input.categoryId) {
+    const cat = await queryOne<{ StoreId: string | null }>(
+      `SELECT [StoreId] FROM [dbo].[MedicineCategories] WHERE [CategoryId] = @id AND [IsActive] = 1`,
+      [{ name: "id", type: sql.UniqueIdentifier, value: input.categoryId }]
+    );
+    if (!cat || (cat.StoreId && cat.StoreId.toLowerCase() !== (actorStoreId ?? "").toLowerCase())) {
+      throw ApiError.forbidden("Selected category does not belong to your store.");
+    }
+  }
+  if (!isSuperAdmin && input.companyId) {
+    const comp = await queryOne<{ StoreId: string | null }>(
+      `SELECT [StoreId] FROM [dbo].[MedicineCompanies] WHERE [CompanyId] = @id AND [IsActive] = 1`,
+      [{ name: "id", type: sql.UniqueIdentifier, value: input.companyId }]
+    );
+    if (!comp || (comp.StoreId && comp.StoreId.toLowerCase() !== (actorStoreId ?? "").toLowerCase())) {
+      throw ApiError.forbidden("Selected company does not belong to your store.");
+    }
+  }
+
   const normalizedKey = buildMedicineNormalizedKey({
     brandName: input.brandName,
     strength: input.strength,

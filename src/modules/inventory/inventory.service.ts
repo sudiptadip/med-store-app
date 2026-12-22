@@ -95,7 +95,7 @@ export async function listStoreInventoryV1(
     `SELECT
        sm.[StoreMedicineId], sm.[StoreId], sm.[MedicineId], sm.[StoreSku],
        sm.[BatchNumber], sm.[ExpiryDate], sm.[Quantity], sm.[LowStockThreshold],
-       sm.[MRP], sm.[SellingPrice], sm.[IsAvailable], sm.[IsActive],
+       sm.[MRP], sm.[PTR], sm.[SellingPrice], sm.[IsAvailable], sm.[IsActive],
        sm.[RackLocation], sm.[InternalNotes], sm.[LastUploadId],
        sm.[CreatedAt], sm.[UpdatedAt],
        CASE
@@ -135,7 +135,7 @@ export async function getInventoryItemV1(
     `SELECT
        sm.[StoreMedicineId], sm.[StoreId], sm.[MedicineId], sm.[StoreSku],
        sm.[BatchNumber], sm.[ExpiryDate], sm.[Quantity], sm.[LowStockThreshold],
-       sm.[MRP], sm.[SellingPrice], sm.[IsAvailable], sm.[IsActive],
+       sm.[MRP], sm.[PTR], sm.[SellingPrice], sm.[IsAvailable], sm.[IsActive],
        sm.[RackLocation], sm.[InternalNotes], sm.[LastUploadId],
        sm.[CreatedByUserId], sm.[UpdatedByUserId], sm.[CreatedAt], sm.[UpdatedAt],
        m.[BrandName], m.[GenericName], m.[DosageForm], m.[Strength], m.[PackSize],
@@ -176,13 +176,13 @@ export async function addInventoryItemV1(params: {
   const created = await queryOne<{ StoreMedicineId: string }>(
     `INSERT INTO [dbo].[StoreMedicines]
        ([StoreId], [MedicineId], [StoreSku], [BatchNumber], [ExpiryDate],
-        [Quantity], [LowStockThreshold], [MRP], [SellingPrice],
+        [Quantity], [LowStockThreshold], [MRP], [PTR], [SellingPrice],
         [IsAvailable], [IsActive], [RackLocation], [InternalNotes],
         [CreatedByUserId], [UpdatedByUserId])
      OUTPUT INSERTED.*
      VALUES
        (@storeId, @medId, @sku, @batch, @expiry,
-        @qty, @threshold, @mrp, @price,
+        @qty, @threshold, @mrp, @ptr, @price,
         @isAvailable, 1, @rack, @notes,
         @actorId, @actorId)`,
     [
@@ -194,6 +194,7 @@ export async function addInventoryItemV1(params: {
       { name: "qty", type: sql.Int, value: input.quantity },
       { name: "threshold", type: sql.Int, value: input.lowStockThreshold },
       { name: "mrp", type: sql.Decimal(12, 2), value: input.mrp ?? null },
+      { name: "ptr", type: sql.Decimal(12, 2), value: input.ptr ?? null },
       { name: "price", type: sql.Decimal(12, 2), value: input.sellingPrice ?? null },
       { name: "isAvailable", type: sql.Bit, value: input.quantity === 0 ? false : input.isAvailable },
       { name: "rack", type: sql.NVarChar(60), value: input.rackLocation ?? null },
@@ -299,6 +300,10 @@ export async function updateInventoryItemV1(params: {
   if (input.mrp !== undefined) {
     sets.push("[MRP] = @mrp");
     sqlParams.push({ name: "mrp", type: sql.Decimal(12, 2), value: input.mrp });
+  }
+  if (input.ptr !== undefined) {
+    sets.push("[PTR] = @ptr");
+    sqlParams.push({ name: "ptr", type: sql.Decimal(12, 2), value: input.ptr });
   }
   if (input.sellingPrice !== undefined) {
     sets.push("[SellingPrice] = @price");

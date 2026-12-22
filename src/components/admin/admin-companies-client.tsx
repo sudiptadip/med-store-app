@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, Factory, Trash2 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "react-toastify";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -143,8 +143,8 @@ export function AdminCompaniesClient() {
               {query.data.data.map((comp) => (
                 <TableRow key={comp.CompanyId}>
                   <TableCell className="font-medium">{comp.CompanyName}</TableCell>
-                  <TableCell className="font-mono text-xs text-muted-foreground">{comp.ShortCode || "—"}</TableCell>
-                  <TableCell className="text-sm text-muted-foreground">{comp.Country || "—"}</TableCell>
+                  <TableCell className="font-mono text-xs text-muted-foreground">{comp.ShortCode || "â€”"}</TableCell>
+                  <TableCell className="text-sm text-muted-foreground">{comp.Country || "â€”"}</TableCell>
                   <TableCell>
                     <Badge variant={comp.IsActive ? "success" : "secondary"}>
                       {comp.IsActive ? "Active" : "Inactive"}

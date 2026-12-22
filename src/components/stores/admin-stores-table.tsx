@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Search, Building2, ExternalLink, Plus, Power, Copy, Trash2 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "react-toastify";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
@@ -169,7 +169,7 @@ export function AdminStoresTable() {
             onChange={(e) => setSortBy(e.target.value)}
           >
             <option value="createdAt">Newest first</option>
-            <option value="storeName">Name (A–Z)</option>
+            <option value="storeName">Name (Aâ€“Z)</option>
             <option value="city">City</option>
             <option value="updatedAt">Recently updated</option>
           </Select>
@@ -242,9 +242,9 @@ export function AdminStoresTable() {
                       )}
                     </TableCell>
                     <TableCell>
-                      <p className="text-sm text-foreground">{store.OwnerName || "—"}</p>
+                      <p className="text-sm text-foreground">{store.OwnerName || "â€”"}</p>
                       <p className="text-xs text-muted-foreground">
-                        {store.Email || store.Phone || "—"}
+                        {store.Email || store.Phone || "â€”"}
                       </p>
                     </TableCell>
                     <TableCell>
@@ -272,7 +272,7 @@ export function AdminStoresTable() {
                       <span className="font-semibold text-foreground">
                         {Number(store.InventoryCount ?? 0)}
                       </span>{" "}
-                      items ·{" "}
+                      items Â·{" "}
                       <span className="font-medium text-foreground">
                         {Number(store.StaffCount ?? 0)}
                       </span>{" "}

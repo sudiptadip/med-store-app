@@ -4,7 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { toast } from "sonner";
+import { toast } from "react-toastify";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -115,7 +115,7 @@ export function StoreSettingsForm({ store }: { store: StoreSettingsData }) {
 
             <div className="space-y-1.5 sm:col-span-2">
               <Label htmlFor="openingHours">Opening Hours</Label>
-              <Input id="openingHours" placeholder="Mon–Sun: 9:00 AM – 9:30 PM" {...register("openingHours")} />
+              <Input id="openingHours" placeholder="Monâ€“Sun: 9:00 AM â€“ 9:30 PM" {...register("openingHours")} />
             </div>
 
             <div className="space-y-1.5 sm:col-span-2">

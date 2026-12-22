@@ -14,7 +14,7 @@ import {
   History,
   X,
 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "react-toastify";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -55,6 +55,7 @@ interface InventoryRow {
   Quantity: number;
   LowStockThreshold: number;
   MRP: number | null;
+  PTR: number | null;
   SellingPrice: number | null;
   IsAvailable: boolean;
   AvailabilityStatus: AvailabilityStatus;
@@ -97,6 +98,7 @@ export function StoreInventoryClient({
   const [quickEdit, setQuickEdit] = React.useState<InventoryRow | null>(null);
   const [qeQty, setQeQty] = React.useState("0");
   const [qeMrp, setQeMrp] = React.useState("");
+  const [qePtr, setQePtr] = React.useState("");
   const [qePrice, setQePrice] = React.useState("");
   const [qeSaving, setQeSaving] = React.useState(false);
 
@@ -198,6 +200,7 @@ export function StoreInventoryClient({
     setQuickEdit(row);
     setQeQty(String(row.Quantity));
     setQeMrp(row.MRP !== null ? String(row.MRP) : "");
+    setQePtr(row.PTR !== null && row.PTR !== undefined ? String(row.PTR) : "");
     setQePrice(row.SellingPrice !== null ? String(row.SellingPrice) : "");
   }
 
@@ -212,6 +215,7 @@ export function StoreInventoryClient({
         body: JSON.stringify({
           quantity: Number(qeQty),
           mrp: qeMrp === "" ? null : Number(qeMrp),
+          ptr: qePtr === "" ? null : Number(qePtr),
           sellingPrice: qePrice === "" ? null : Number(qePrice),
         }),
       });
@@ -314,7 +318,7 @@ export function StoreInventoryClient({
             onChange={(e) => setSortBy(e.target.value)}
           >
             <option value="updatedAt">Recently updated</option>
-            <option value="brandName">Medicine (A–Z)</option>
+            <option value="brandName">Medicine (Aâ€“Z)</option>
             <option value="quantity">Quantity</option>
             <option value="sellingPrice">Selling Price</option>
             <option value="expiryDate">Expiry Date</option>
@@ -377,7 +381,8 @@ export function StoreInventoryClient({
                   <TableHead>Expiry</TableHead>
                   <TableHead>Qty</TableHead>
                   <TableHead>MRP</TableHead>
-                  <TableHead>Selling Price</TableHead>
+                  <TableHead>PTR</TableHead>
+                  <TableHead>PTC (Price)</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
@@ -395,18 +400,18 @@ export function StoreInventoryClient({
                           )}
                         </div>
                         <p className="text-[11px] text-muted-foreground">
-                          {[row.Strength, row.DosageForm, row.PackSize].filter(Boolean).join(" · ")}
+                          {[row.Strength, row.DosageForm, row.PackSize].filter(Boolean).join(" Â· ")}
                         </p>
                       </TableCell>
                       <TableCell className="text-xs text-muted-foreground">
                         {row.GenericName}
                       </TableCell>
                       <TableCell className="text-xs">
-                        <p className="text-foreground">{row.CompanyName || "—"}</p>
+                        <p className="text-foreground">{row.CompanyName || "â€”"}</p>
                         <p className="text-muted-foreground">{row.CategoryName || "Uncategorized"}</p>
                       </TableCell>
                       <TableCell className="font-mono text-xs text-muted-foreground">
-                        {row.BatchNumber || "—"}
+                        {row.BatchNumber || "â€”"}
                       </TableCell>
                       <TableCell className="text-xs whitespace-nowrap">
                         {row.ExpiryDate ? (
@@ -429,7 +434,7 @@ export function StoreInventoryClient({
                             )}
                           </div>
                         ) : (
-                          "—"
+                          "â€”"
                         )}
                       </TableCell>
                       <TableCell className="tabular-nums font-semibold text-foreground">
@@ -437,6 +442,9 @@ export function StoreInventoryClient({
                       </TableCell>
                       <TableCell className="tabular-nums text-xs text-muted-foreground whitespace-nowrap">
                         {formatCurrency(row.MRP)}
+                      </TableCell>
+                      <TableCell className="tabular-nums text-xs text-muted-foreground whitespace-nowrap">
+                        {formatCurrency(row.PTR)}
                       </TableCell>
                       <TableCell className="tabular-nums text-xs font-medium text-foreground whitespace-nowrap">
                         {formatCurrency(row.SellingPrice)}
@@ -515,9 +523,9 @@ export function StoreInventoryClient({
           <Card className="w-full max-w-md shadow-xl">
             <div className="flex items-start justify-between border-b border-border p-5">
               <div>
-                <h3 className="text-base font-semibold">Quick Update — {quickEdit.BrandName}</h3>
+                <h3 className="text-base font-semibold">Quick Update â€” {quickEdit.BrandName}</h3>
                 <p className="text-xs text-muted-foreground">
-                  Batch {quickEdit.BatchNumber || "—"} · {quickEdit.GenericName}
+                  Batch {quickEdit.BatchNumber || "â€”"} Â· {quickEdit.GenericName}
                 </p>
               </div>
               <button
@@ -541,9 +549,9 @@ export function StoreInventoryClient({
                   required
                 />
               </div>
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid gap-3 sm:grid-cols-3">
                 <div className="space-y-1.5">
-                  <Label htmlFor="qeMrp">MRP</Label>
+                  <Label htmlFor="qeMrp">MRP (â‚¹)</Label>
                   <Input
                     id="qeMrp"
                     type="number"
@@ -554,7 +562,18 @@ export function StoreInventoryClient({
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="qePrice">Selling Price</Label>
+                  <Label htmlFor="qePtr">PTR (â‚¹)</Label>
+                  <Input
+                    id="qePtr"
+                    type="number"
+                    step="0.01"
+                    min={0}
+                    value={qePtr}
+                    onChange={(e) => setQePtr(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="qePrice">PTC / Price (â‚¹)</Label>
                   <Input
                     id="qePrice"
                     type="number"
@@ -584,9 +603,9 @@ export function StoreInventoryClient({
           <Card className="w-full max-w-lg shadow-xl">
             <div className="flex items-start justify-between border-b border-border p-5">
               <div>
-                <h3 className="text-base font-semibold">Stock History — {historyTarget.BrandName}</h3>
+                <h3 className="text-base font-semibold">Stock History â€” {historyTarget.BrandName}</h3>
                 <p className="text-xs text-muted-foreground">
-                  Batch {historyTarget.BatchNumber || "—"} · Current qty {historyTarget.Quantity}
+                  Batch {historyTarget.BatchNumber || "â€”"} Â· Current qty {historyTarget.Quantity}
                 </p>
               </div>
               <button
@@ -627,7 +646,7 @@ export function StoreInventoryClient({
                         By <strong>{entry.actorName}</strong>
                         {entry.oldQuantity !== null && entry.newQuantity !== null && (
                           <span className="ml-2 tabular-nums">
-                            Qty: {entry.oldQuantity} → <strong>{entry.newQuantity}</strong>{" "}
+                            Qty: {entry.oldQuantity} â†’ <strong>{entry.newQuantity}</strong>{" "}
                             <span
                               className={
                                 (entry.quantityDelta ?? 0) >= 0
@@ -653,7 +672,7 @@ export function StoreInventoryClient({
       <ConfirmDialog
         open={Boolean(deleteTarget)}
         title="Deactivate medicine?"
-        description={`"${deleteTarget?.BrandName ?? ""}" (Batch ${deleteTarget?.BatchNumber || "—"}) will be removed from your active inventory and hidden from customers.`}
+        description={`"${deleteTarget?.BrandName ?? ""}" (Batch ${deleteTarget?.BatchNumber || "â€”"}) will be removed from your active inventory and hidden from customers.`}
         confirmLabel="Deactivate"
         destructive
         isLoading={deleting}

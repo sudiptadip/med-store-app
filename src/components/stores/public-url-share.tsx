@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Copy, Check, ExternalLink, QrCode } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
-import { toast } from "sonner";
+import { toast } from "react-toastify";
 import { Button } from "@/components/ui/button";
 
 export function PublicUrlShare({ slug, storeName }: { slug: string; storeName: string }) {

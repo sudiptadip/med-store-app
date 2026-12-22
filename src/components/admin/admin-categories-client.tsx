@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, Tags, Trash2 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "react-toastify";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -133,7 +133,7 @@ export function AdminCategoriesClient() {
                 <TableRow key={cat.CategoryId}>
                   <TableCell className="font-medium">{cat.CategoryName}</TableCell>
                   <TableCell className="font-mono text-xs text-muted-foreground">{cat.Slug}</TableCell>
-                  <TableCell className="text-sm text-muted-foreground">{cat.Description || "—"}</TableCell>
+                  <TableCell className="text-sm text-muted-foreground">{cat.Description || "â€”"}</TableCell>
                   <TableCell>
                     <Badge variant={cat.IsActive ? "success" : "secondary"}>
                       {cat.IsActive ? "Active" : "Inactive"}

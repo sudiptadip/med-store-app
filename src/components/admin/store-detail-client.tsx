@@ -7,7 +7,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { toast } from "sonner";
+import { toast } from "react-toastify";
 import {
   KeyRound,
   Copy,
@@ -53,6 +53,17 @@ const editSchema = z.object({
   licenseNumber: z.string().trim().max(80).optional(),
   logoUrl: z.string().trim().max(500).optional(),
   openingHours: z.string().trim().max(150).optional(),
+  storeType: z.string().trim().max(100).optional(),
+  district: z.string().trim().max(80).optional(),
+  firmName: z.string().trim().max(150).optional(),
+  licensedPremises: z.string().trim().max(350).optional(),
+  disclosureAuthority: z.string().trim().max(200).optional(),
+  pharmacistName: z.string().trim().max(120).optional(),
+  pharmacistQualification: z.string().trim().max(80).optional(),
+  pharmacistRegNo: z.string().trim().max(80).optional(),
+  pharmacistCouncil: z.string().trim().max(150).optional(),
+  pharmacistDutyHours: z.string().trim().max(100).optional(),
+  pharmacistPhotoUrl: z.string().trim().max(500).optional(),
   isPublicVisible: z.boolean(),
   showPricesPublicly: z.boolean(),
   showExactQtyPublicly: z.boolean(),
@@ -75,6 +86,17 @@ interface StoreDetailData {
   State: string | null;
   PostalCode: string | null;
   OpeningHours: string | null;
+  StoreType: string | null;
+  District: string | null;
+  FirmName: string | null;
+  LicensedPremises: string | null;
+  DisclosureAuthority: string | null;
+  PharmacistName: string | null;
+  PharmacistQualification: string | null;
+  PharmacistRegNo: string | null;
+  PharmacistCouncil: string | null;
+  PharmacistDutyHours: string | null;
+  PharmacistPhotoUrl: string | null;
   IsActive: boolean;
   IsPublicVisible: boolean;
   ShowPricesPublicly: boolean;
@@ -153,6 +175,17 @@ export function AdminStoreDetailClient({ storeId }: { storeId: string }) {
       licenseNumber: "",
       logoUrl: "",
       openingHours: "",
+      storeType: "",
+      district: "",
+      firmName: "",
+      licensedPremises: "",
+      disclosureAuthority: "",
+      pharmacistName: "",
+      pharmacistQualification: "",
+      pharmacistRegNo: "",
+      pharmacistCouncil: "",
+      pharmacistDutyHours: "",
+      pharmacistPhotoUrl: "",
       isPublicVisible: true,
       showPricesPublicly: true,
       showExactQtyPublicly: false,
@@ -176,6 +209,17 @@ export function AdminStoreDetailClient({ storeId }: { storeId: string }) {
       licenseNumber: s.LicenseNumber ?? "",
       logoUrl: s.LogoUrl ?? "",
       openingHours: s.OpeningHours ?? "",
+      storeType: s.StoreType ?? "",
+      district: s.District ?? "",
+      firmName: s.FirmName ?? "",
+      licensedPremises: s.LicensedPremises ?? "",
+      disclosureAuthority: s.DisclosureAuthority ?? "",
+      pharmacistName: s.PharmacistName ?? "",
+      pharmacistQualification: s.PharmacistQualification ?? "",
+      pharmacistRegNo: s.PharmacistRegNo ?? "",
+      pharmacistCouncil: s.PharmacistCouncil ?? "",
+      pharmacistDutyHours: s.PharmacistDutyHours ?? "",
+      pharmacistPhotoUrl: s.PharmacistPhotoUrl ?? "",
       isPublicVisible: s.IsPublicVisible,
       showPricesPublicly: s.ShowPricesPublicly,
       showExactQtyPublicly: s.ShowExactQtyPublicly,
@@ -183,6 +227,7 @@ export function AdminStoreDetailClient({ storeId }: { storeId: string }) {
   }, [storeQuery.data, reset]);
 
   const logoUrlValue = useWatch({ control, name: "logoUrl" });
+  const pharmacistPhotoUrlValue = useWatch({ control, name: "pharmacistPhotoUrl" });
   const isPublicVisible = useWatch({ control, name: "isPublicVisible" });
   const showPricesPublicly = useWatch({ control, name: "showPricesPublicly" });
   const showExactQtyPublicly = useWatch({ control, name: "showExactQtyPublicly" });
@@ -223,6 +268,17 @@ export function AdminStoreDetailClient({ storeId }: { storeId: string }) {
         licenseNumber: values.licenseNumber || null,
         logoUrl: values.logoUrl || null,
         openingHours: values.openingHours || null,
+        storeType: values.storeType || null,
+        district: values.district || null,
+        firmName: values.firmName || null,
+        licensedPremises: values.licensedPremises || null,
+        disclosureAuthority: values.disclosureAuthority || null,
+        pharmacistName: values.pharmacistName || null,
+        pharmacistQualification: values.pharmacistQualification || null,
+        pharmacistRegNo: values.pharmacistRegNo || null,
+        pharmacistCouncil: values.pharmacistCouncil || null,
+        pharmacistDutyHours: values.pharmacistDutyHours || null,
+        pharmacistPhotoUrl: values.pharmacistPhotoUrl || null,
         isPublicVisible: values.isPublicVisible,
         showPricesPublicly: values.showPricesPublicly,
         showExactQtyPublicly: values.showExactQtyPublicly,
@@ -282,7 +338,7 @@ export function AdminStoreDetailClient({ storeId }: { storeId: string }) {
     <div className="space-y-6">
       <PageHeader
         title={store.StoreName}
-        description={`Owner: ${store.OwnerName || "—"} · ${[store.City, store.State].filter(Boolean).join(", ") || "Location unset"}`}
+        description={`Owner: ${store.OwnerName || "â€”"} Â· ${[store.City, store.State].filter(Boolean).join(", ") || "Location unset"}`}
         actions={
           <Badge variant={store.IsActive ? "success" : "danger"} className="px-3 py-1 text-xs">
             {store.IsActive ? "Active Store" : "Inactive Store"}
@@ -443,6 +499,71 @@ export function AdminStoreDetailClient({ storeId }: { storeId: string }) {
                           className="h-12 w-12 shrink-0 rounded-lg border border-border bg-white object-cover"
                         />
                       )}
+                    </div>
+                    {errors.logoUrl && <p className="text-xs text-rose-600">{errors.logoUrl.message}</p>}
+                  </div>
+                </div>
+
+                <div className="space-y-3 border-t border-border pt-4">
+                  <p className="text-sm font-semibold text-foreground">Compliance &amp; Registered Pharmacist</p>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="space-y-1.5">
+                      <Label htmlFor="storeType">Store Type</Label>
+                      <Input id="storeType" placeholder="Hospital / In-patient Pharmacy" {...register("storeType")} />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="district">District</Label>
+                      <Input id="district" placeholder="Sonbhadra" {...register("district")} />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="firmName">Firm Name</Label>
+                      <Input id="firmName" {...register("firmName")} />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="disclosureAuthority">Disclosure Authority</Label>
+                      <Input id="disclosureAuthority" placeholder="Food Safety & Drug Administration, Uttar Pradesh" {...register("disclosureAuthority")} />
+                    </div>
+                    <div className="space-y-1.5 sm:col-span-2">
+                      <Label htmlFor="licensedPremises">Licensed Premises</Label>
+                      <Input id="licensedPremises" {...register("licensedPremises")} />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="pharmacistName">Pharmacist Name</Label>
+                      <Input id="pharmacistName" {...register("pharmacistName")} />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="pharmacistQualification">Qualification</Label>
+                      <Input id="pharmacistQualification" placeholder="D.Pharm" {...register("pharmacistQualification")} />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="pharmacistRegNo">Registration Number</Label>
+                      <Input id="pharmacistRegNo" {...register("pharmacistRegNo")} />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="pharmacistDutyHours">On Duty Hours</Label>
+                      <Input id="pharmacistDutyHours" placeholder="9:00 AM â€“ 9:00 PM" {...register("pharmacistDutyHours")} />
+                    </div>
+                    <div className="space-y-1.5 sm:col-span-2">
+                      <Label htmlFor="pharmacistCouncil">State Pharmacy Council</Label>
+                      <Input id="pharmacistCouncil" {...register("pharmacistCouncil")} />
+                    </div>
+                    <div className="space-y-1.5 sm:col-span-2">
+                      <Label htmlFor="pharmacistPhotoUrl">Pharmacist Photo URL</Label>
+                      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                        <Input
+                          id="pharmacistPhotoUrl"
+                          placeholder="/pharmacists/demo-pharmacist.jpg"
+                          {...register("pharmacistPhotoUrl")}
+                        />
+                        {pharmacistPhotoUrlValue?.trim() && (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={pharmacistPhotoUrlValue.trim()}
+                            alt="Pharmacist preview"
+                            className="h-14 w-12 shrink-0 rounded-lg border border-border bg-sky-50 object-cover object-top"
+                          />
+                        )}
+                      </div>
                     </div>
                   </div>
                 </div>

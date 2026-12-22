@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { toast } from "sonner";
+import { toast } from "react-toastify";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -238,7 +238,7 @@ export function MedicineForm({ initialData }: { initialData?: StoreMedicineDTO }
         <CardHeader>
           <CardTitle>Private Internal Tracking</CardTitle>
           <CardDescription>
-            Visible strictly inside your Store Admin portal — never exposed to customers or other stores.
+            Visible strictly inside your Store Admin portal â€” never exposed to customers or other stores.
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-3">

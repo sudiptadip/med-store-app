@@ -4,7 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { toast } from "sonner";
+import { toast } from "react-toastify";
 import { KeyRound, Copy, Check, Power } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -346,7 +346,7 @@ export function StoreDetailPanel({
                     <div className="min-w-0">
                       <p className="truncate font-medium text-foreground">{imp.fileName}</p>
                       <p className="text-muted-foreground">
-                        {imp.totalRows} rows · {formatDateTime(imp.createdAt)}
+                        {imp.totalRows} rows Â· {formatDateTime(imp.createdAt)}
                       </p>
                     </div>
                     <Badge

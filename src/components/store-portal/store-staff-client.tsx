@@ -12,7 +12,7 @@ import {
   Users,
   Shield,
 } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "react-toastify";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -396,7 +396,7 @@ export function StoreStaffClient({
                             )}
                           </div>
                         ) : (
-                          <span className="text-xs text-muted-foreground">—</span>
+                          <span className="text-xs text-muted-foreground">â€”</span>
                         )}
                       </TableCell>
                     </TableRow>

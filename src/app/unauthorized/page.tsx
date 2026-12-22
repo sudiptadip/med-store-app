@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ShieldAlert, ArrowLeft } from "lucide-react";
+import { ShieldAlert } from "lucide-react";
 
 export default function UnauthorizedPage() {
   return (
@@ -10,20 +10,13 @@ export default function UnauthorizedPage() {
         </div>
         <h1 className="mt-4 text-xl font-semibold text-foreground">Access denied</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          You do not have permission to view this portal. Sign in with an authorized account or
-          return to the home page.
+          You do not have permission to view this store or portal. Sign in with an authorized
+          account for your assigned medical store.
         </p>
-        <div className="mt-6 flex justify-center gap-3">
-          <Link
-            href="/"
-            className="inline-flex h-9 items-center justify-center rounded-lg border border-input bg-card px-4 text-sm font-medium hover:bg-secondary"
-          >
-            <ArrowLeft className="mr-1.5 h-4 w-4" />
-            Home
-          </Link>
+        <div className="mt-6 flex justify-center">
           <Link
             href="/login"
-            className="inline-flex h-9 items-center justify-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-teal-800"
+            className="inline-flex h-9 items-center justify-center rounded-lg bg-primary px-5 text-sm font-medium text-primary-foreground hover:bg-teal-800"
           >
             Sign in
           </Link>

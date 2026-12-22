@@ -10,9 +10,11 @@ import {
   ShieldCheck,
   LogOut,
   RefreshCw,
+  Plus,
+  Trash2,
 } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
-import { toast } from "sonner";
+import { toast } from "react-toastify";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -23,12 +25,24 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { formatDateTime } from "@/lib/utils";
 
+interface LicenceRow {
+  licenceNumber: string;
+  formType: string;
+  licenceHolder: string;
+  validUntil: string;
+  status: string;
+}
+
 interface StoreDetail {
   StoreId: string;
   StoreName: string;
   OwnerName: string | null;
   Slug: string;
   LogoUrl: string | null;
+  StoreType: string | null;
+  FirmName: string | null;
+  LicensedPremises: string | null;
+  DisclosureAuthority: string | null;
   LicenseNumber: string | null;
   GstNumber: string | null;
   Phone: string | null;
@@ -36,10 +50,24 @@ interface StoreDetail {
   AddressLine1: string | null;
   AddressLine2: string | null;
   City: string | null;
+  District: string | null;
   State: string | null;
   PostalCode: string | null;
   Country: string | null;
   OpeningHours: string | null;
+  PharmacistName: string | null;
+  PharmacistQualification: string | null;
+  PharmacistRegNo: string | null;
+  PharmacistCouncil: string | null;
+  PharmacistDutyHours: string | null;
+  PharmacistPhotoUrl: string | null;
+  Licences?: Array<{
+    LicenceNumber: string;
+    FormType: string;
+    LicenceHolder: string;
+    ValidUntil: string | null;
+    Status: string;
+  }>;
   IsActive: boolean;
   IsPublicVisible: boolean;
   ShowPricesPublicly: boolean;
@@ -64,11 +92,17 @@ export function StoreSettingsClient({ storeId }: { storeId: string }) {
   const [confirmRevoke, setConfirmRevoke] = React.useState(false);
   const [revoking, setRevoking] = React.useState(false);
 
+  const [licences, setLicences] = React.useState<LicenceRow[]>([]);
+
   const [form, setForm] = React.useState({
     storeName: "",
     ownerName: "",
     slug: "",
     logoUrl: "",
+    storeType: "",
+    firmName: "",
+    licensedPremises: "",
+    disclosureAuthority: "",
     licenseNumber: "",
     gstNumber: "",
     phone: "",
@@ -76,9 +110,16 @@ export function StoreSettingsClient({ storeId }: { storeId: string }) {
     addressLine1: "",
     addressLine2: "",
     city: "",
+    district: "",
     state: "",
     postalCode: "",
     openingHours: "",
+    pharmacistName: "",
+    pharmacistQualification: "",
+    pharmacistRegNo: "",
+    pharmacistCouncil: "",
+    pharmacistDutyHours: "",
+    pharmacistPhotoUrl: "",
     isPublicVisible: true,
     showPricesPublicly: true,
     showExactQtyPublicly: false,
@@ -114,6 +155,10 @@ export function StoreSettingsClient({ storeId }: { storeId: string }) {
       ownerName: s.OwnerName ?? "",
       slug: s.Slug ?? "",
       logoUrl: s.LogoUrl ?? "",
+      storeType: s.StoreType ?? "",
+      firmName: s.FirmName ?? "",
+      licensedPremises: s.LicensedPremises ?? "",
+      disclosureAuthority: s.DisclosureAuthority ?? "",
       licenseNumber: s.LicenseNumber ?? "",
       gstNumber: s.GstNumber ?? "",
       phone: s.Phone ?? "",
@@ -121,13 +166,29 @@ export function StoreSettingsClient({ storeId }: { storeId: string }) {
       addressLine1: s.AddressLine1 ?? "",
       addressLine2: s.AddressLine2 ?? "",
       city: s.City ?? "",
+      district: s.District ?? "",
       state: s.State ?? "",
       postalCode: s.PostalCode ?? "",
       openingHours: s.OpeningHours ?? "",
+      pharmacistName: s.PharmacistName ?? "",
+      pharmacistQualification: s.PharmacistQualification ?? "",
+      pharmacistRegNo: s.PharmacistRegNo ?? "",
+      pharmacistCouncil: s.PharmacistCouncil ?? "",
+      pharmacistDutyHours: s.PharmacistDutyHours ?? "",
+      pharmacistPhotoUrl: s.PharmacistPhotoUrl ?? "",
       isPublicVisible: Boolean(s.IsPublicVisible),
       showPricesPublicly: Boolean(s.ShowPricesPublicly),
       showExactQtyPublicly: Boolean(s.ShowExactQtyPublicly),
     });
+    setLicences(
+      (s.Licences ?? []).map((l) => ({
+        licenceNumber: l.LicenceNumber ?? "",
+        formType: l.FormType ?? "",
+        licenceHolder: l.LicenceHolder ?? "",
+        validUntil: l.ValidUntil ? String(l.ValidUntil).slice(0, 10) : "",
+        status: l.Status ?? "Active",
+      }))
+    );
   }, [storeQuery.data]);
 
   async function handleSave(e: React.FormEvent) {
@@ -141,6 +202,10 @@ export function StoreSettingsClient({ storeId }: { storeId: string }) {
           storeName: form.storeName.trim(),
           ownerName: form.ownerName.trim() || null,
           logoUrl: form.logoUrl.trim() || null,
+          storeType: form.storeType.trim() || null,
+          firmName: form.firmName.trim() || null,
+          licensedPremises: form.licensedPremises.trim() || null,
+          disclosureAuthority: form.disclosureAuthority.trim() || null,
           licenseNumber: form.licenseNumber.trim() || null,
           gstNumber: form.gstNumber.trim() || null,
           phone: form.phone.trim() || null,
@@ -148,9 +213,25 @@ export function StoreSettingsClient({ storeId }: { storeId: string }) {
           addressLine1: form.addressLine1.trim() || null,
           addressLine2: form.addressLine2.trim() || null,
           city: form.city.trim() || null,
+          district: form.district.trim() || null,
           state: form.state.trim() || null,
           postalCode: form.postalCode.trim() || null,
           openingHours: form.openingHours.trim() || null,
+          pharmacistName: form.pharmacistName.trim() || null,
+          pharmacistQualification: form.pharmacistQualification.trim() || null,
+          pharmacistRegNo: form.pharmacistRegNo.trim() || null,
+          pharmacistCouncil: form.pharmacistCouncil.trim() || null,
+          pharmacistDutyHours: form.pharmacistDutyHours.trim() || null,
+          pharmacistPhotoUrl: form.pharmacistPhotoUrl.trim() || null,
+          licences: licences
+            .filter((l) => l.licenceNumber.trim() && l.formType.trim() && l.licenceHolder.trim())
+            .map((l) => ({
+              licenceNumber: l.licenceNumber.trim(),
+              formType: l.formType.trim(),
+              licenceHolder: l.licenceHolder.trim(),
+              validUntil: l.validUntil.trim() || null,
+              status: l.status.trim() || "Active",
+            })),
           isPublicVisible: form.isPublicVisible,
           showPricesPublicly: form.showPricesPublicly,
           showExactQtyPublicly: form.showExactQtyPublicly,
@@ -325,7 +406,7 @@ export function StoreSettingsClient({ storeId }: { storeId: string }) {
                 id="s-hours"
                 value={form.openingHours}
                 onChange={(e) => setForm((f) => ({ ...f, openingHours: e.target.value }))}
-                placeholder="Mon–Sat 9:00 AM – 9:30 PM"
+                placeholder="Monâ€“Sat 9:00 AM â€“ 9:30 PM"
               />
             </div>
             <div className="space-y-1.5">
@@ -403,6 +484,213 @@ export function StoreSettingsClient({ storeId }: { storeId: string }) {
                 />
               </div>
             </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Registered Pharmacist &amp; Photo</CardTitle>
+            <CardDescription>
+              Displayed on your public compliance page with passport-style photo and registration details.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="p-name">Pharmacist name</Label>
+              <Input
+                id="p-name"
+                value={form.pharmacistName}
+                onChange={(e) => setForm((f) => ({ ...f, pharmacistName: e.target.value }))}
+                placeholder="e.g. Yashoda Maurya"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="p-qual">Qualification</Label>
+              <Input
+                id="p-qual"
+                value={form.pharmacistQualification}
+                onChange={(e) => setForm((f) => ({ ...f, pharmacistQualification: e.target.value }))}
+                placeholder="e.g. D.Pharm / B.Pharm"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="p-reg">Registration number</Label>
+              <Input
+                id="p-reg"
+                value={form.pharmacistRegNo}
+                onChange={(e) => setForm((f) => ({ ...f, pharmacistRegNo: e.target.value }))}
+                placeholder="REG/170424/0109632"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="p-duty">On duty hours</Label>
+              <Input
+                id="p-duty"
+                value={form.pharmacistDutyHours}
+                onChange={(e) => setForm((f) => ({ ...f, pharmacistDutyHours: e.target.value }))}
+                placeholder="9:00 AM â€“ 9:00 PM"
+              />
+            </div>
+            <div className="space-y-1.5 sm:col-span-2">
+              <Label htmlFor="p-council">State pharmacy council</Label>
+              <Input
+                id="p-council"
+                value={form.pharmacistCouncil}
+                onChange={(e) => setForm((f) => ({ ...f, pharmacistCouncil: e.target.value }))}
+                placeholder="Uttar Pradesh State Pharmacy Council"
+              />
+            </div>
+            <div className="space-y-1.5 sm:col-span-2">
+              <Label htmlFor="p-photo">Pharmacist Photo URL</Label>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                <Input
+                  id="p-photo"
+                  value={form.pharmacistPhotoUrl}
+                  onChange={(e) => setForm((f) => ({ ...f, pharmacistPhotoUrl: e.target.value }))}
+                  placeholder="/pharmacists/demo-pharmacist.jpg or https://..."
+                />
+                {form.pharmacistPhotoUrl.trim() && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={form.pharmacistPhotoUrl.trim()}
+                    alt="Pharmacist preview"
+                    className="h-16 w-14 shrink-0 rounded-lg border border-border bg-sky-50 object-cover object-top"
+                  />
+                )}
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between gap-2">
+            <div>
+              <CardTitle>Drug Licence Disclosure Table</CardTitle>
+              <CardDescription>
+                Publish Form 20 / 21 / 20B / 21B licences shown on your public storefront.
+              </CardDescription>
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() =>
+                setLicences((prev) => [
+                  ...prev,
+                  { licenceNumber: "", formType: "20", licenceHolder: form.ownerName || "", validUntil: "", status: "Active" },
+                ])
+              }
+            >
+              <Plus className="h-3.5 w-3.5" />
+              Add licence
+            </Button>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="s-type">Store type</Label>
+                <Input
+                  id="s-type"
+                  value={form.storeType}
+                  onChange={(e) => setForm((f) => ({ ...f, storeType: e.target.value }))}
+                  placeholder="Hospital / In-patient Pharmacy"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="s-district">District</Label>
+                <Input
+                  id="s-district"
+                  value={form.district}
+                  onChange={(e) => setForm((f) => ({ ...f, district: e.target.value }))}
+                  placeholder="Sonbhadra"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="s-firm">Firm name</Label>
+                <Input
+                  id="s-firm"
+                  value={form.firmName}
+                  onChange={(e) => setForm((f) => ({ ...f, firmName: e.target.value }))}
+                  placeholder="PARUL MEDICAL STORE"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="s-auth">Disclosure authority</Label>
+                <Input
+                  id="s-auth"
+                  value={form.disclosureAuthority}
+                  onChange={(e) => setForm((f) => ({ ...f, disclosureAuthority: e.target.value }))}
+                  placeholder="Food Safety & Drug Administration, Uttar Pradesh"
+                />
+              </div>
+              <div className="space-y-1.5 sm:col-span-2">
+                <Label htmlFor="s-premises">Licensed premises address</Label>
+                <Input
+                  id="s-premises"
+                  value={form.licensedPremises}
+                  onChange={(e) => setForm((f) => ({ ...f, licensedPremises: e.target.value }))}
+                />
+              </div>
+            </div>
+
+            {licences.length > 0 && (
+              <div className="space-y-2.5 border-t border-border pt-4">
+                {licences.map((lic, idx) => (
+                  <div key={idx} className="grid gap-2 rounded-lg border border-border bg-slate-50/70 p-3 sm:grid-cols-[1.4fr_0.6fr_1.2fr_1fr_auto] sm:items-end">
+                    <div className="space-y-1">
+                      <Label className="text-[11px]">Licence Number</Label>
+                      <Input
+                        value={lic.licenceNumber}
+                        placeholder="RLF21UP..."
+                        onChange={(e) =>
+                          setLicences((prev) => prev.map((r, i) => (i === idx ? { ...r, licenceNumber: e.target.value } : r)))
+                        }
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-[11px]">Form</Label>
+                      <Input
+                        value={lic.formType}
+                        placeholder="21"
+                        onChange={(e) =>
+                          setLicences((prev) => prev.map((r, i) => (i === idx ? { ...r, formType: e.target.value } : r)))
+                        }
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-[11px]">Licence Holder</Label>
+                      <Input
+                        value={lic.licenceHolder}
+                        placeholder="Holder name"
+                        onChange={(e) =>
+                          setLicences((prev) => prev.map((r, i) => (i === idx ? { ...r, licenceHolder: e.target.value } : r)))
+                        }
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-[11px]">Valid Until</Label>
+                      <Input
+                        type="date"
+                        value={lic.validUntil}
+                        onChange={(e) =>
+                          setLicences((prev) => prev.map((r, i) => (i === idx ? { ...r, validUntil: e.target.value } : r)))
+                        }
+                      />
+                    </div>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="text-rose-600 hover:bg-rose-50"
+                      onClick={() => setLicences((prev) => prev.filter((_, i) => i !== idx))}
+                      aria-label="Remove licence"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            )}
           </CardContent>
         </Card>
 
@@ -518,7 +806,7 @@ export function StoreSettingsClient({ storeId }: { storeId: string }) {
                       {s.isCurrent && <Badge variant="success">Current</Badge>}
                     </div>
                     <p className="text-xs text-muted-foreground">
-                      IP: {s.ipAddress || "Unknown"} · Signed in {formatDateTime(s.createdAt)}
+                      IP: {s.ipAddress || "Unknown"} Â· Signed in {formatDateTime(s.createdAt)}
                     </p>
                   </div>
                   <p className="whitespace-nowrap text-xs text-muted-foreground">
