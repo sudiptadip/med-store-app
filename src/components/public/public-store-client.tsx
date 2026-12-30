@@ -153,7 +153,7 @@ const COPY: Record<
     fsdaFooterText:
       "Licence, pharmacist and weekly stock are published here by the store under the order of the Food Safety & Drug Administration. Prices and availability are self-declared.",
     storeLogin: "Store login",
-    partnerNote: "Aushadhi Darpan Â· Powered by MedVerify",
+    partnerNote: "Aushadhi Darpan Â· Powered by DawaDesk",
     showing: "Showing",
     of: "of",
     medicines: "medicines",
@@ -210,7 +210,7 @@ const COPY: Record<
     fsdaFooterText:
       "à¤²à¤¾à¤‡à¤¸à¥‡à¤‚à¤¸, à¤«à¤¾à¤°à¥à¤®à¤¾à¤¸à¤¿à¤¸à¥à¤Ÿ à¤”à¤° à¤¸à¤¾à¤ªà¥à¤¤à¤¾à¤¹à¤¿à¤• à¤¸à¥à¤Ÿà¥‰à¤• à¤–à¤¾à¤¦à¥à¤¯ à¤¸à¥à¤°à¤•à¥à¤·à¤¾ à¤à¤µà¤‚ à¤”à¤·à¤§à¤¿ à¤ªà¥à¤°à¤¶à¤¾à¤¸à¤¨ à¤•à¥‡ à¤†à¤¦à¥‡à¤¶ à¤•à¥‡ à¤¤à¤¹à¤¤ à¤¸à¥à¤Ÿà¥‹à¤° à¤¦à¥à¤µà¤¾à¤°à¤¾ à¤ªà¥à¤°à¤•à¤¾à¤¶à¤¿à¤¤ à¤•à¤¿à¤ à¤—à¤ à¤¹à¥ˆà¤‚à¥¤ à¤®à¥‚à¤²à¥à¤¯ à¤”à¤° à¤‰à¤ªà¤²à¤¬à¥à¤§à¤¤à¤¾ à¤¸à¥à¤µ-à¤˜à¥‹à¤·à¤¿à¤¤ à¤¹à¥ˆà¤‚à¥¤",
     storeLogin: "à¤¸à¥à¤Ÿà¥‹à¤° à¤²à¥‰à¤—à¤¿à¤¨",
-    partnerNote: "à¤”à¤·à¤§à¤¿ à¤¦à¤°à¥à¤ªà¤£ Â· MedVerify à¤¦à¥à¤µà¤¾à¤°à¤¾ à¤¸à¤‚à¤šà¤¾à¤²à¤¿à¤¤",
+    partnerNote: "à¤”à¤·à¤§à¤¿ à¤¦à¤°à¥à¤ªà¤£ Â· DawaDesk à¤¦à¥à¤µà¤¾à¤°à¤¾ à¤¸à¤‚à¤šà¤¾à¤²à¤¿à¤¤",
     showing: "à¤¦à¤¿à¤–à¤¾à¤¯à¤¾ à¤œà¤¾ à¤°à¤¹à¤¾ à¤¹à¥ˆ",
     of: "à¤®à¥‡à¤‚ à¤¸à¥‡",
     medicines: "à¤¦à¤µà¤¾à¤à¤",

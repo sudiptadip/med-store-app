@@ -46,13 +46,8 @@ function isSameOrigin(originHeader: string, request: NextRequest): boolean {
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Root entry: no public home page or store directory (redirect directly to login or portal)
+  // Root entry: public landing & self-registration home page
   if (pathname === "/") {
-    const hasV1Cookie = Boolean(request.cookies.get(SESSION_COOKIE_NAME)?.value);
-    const hasBetterAuthCookie = Boolean(getSessionCookie(request));
-    if (!hasV1Cookie && !hasBetterAuthCookie) {
-      return NextResponse.redirect(new URL("/login", request.url));
-    }
     return NextResponse.next();
   }
 

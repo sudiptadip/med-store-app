@@ -8,7 +8,7 @@ import { toast } from "react-toastify";
 import { KeyRound } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { changePasswordV1Schema } from "@/modules/auth/auth-v1.schemas";
 import type { z } from "zod";
@@ -81,9 +81,8 @@ export default function ChangePasswordPage() {
 
           <div className="space-y-1.5">
             <Label htmlFor="currentPassword">Current / Temporary password</Label>
-            <Input
+            <PasswordInput
               id="currentPassword"
-              type="password"
               autoComplete="current-password"
               {...register("currentPassword")}
             />
@@ -94,9 +93,8 @@ export default function ChangePasswordPage() {
 
           <div className="space-y-1.5">
             <Label htmlFor="newPassword">New password</Label>
-            <Input
+            <PasswordInput
               id="newPassword"
-              type="password"
               autoComplete="new-password"
               placeholder="Min. 8 chars, upper, lower & number"
               {...register("newPassword")}
@@ -108,9 +106,8 @@ export default function ChangePasswordPage() {
 
           <div className="space-y-1.5">
             <Label htmlFor="confirmPassword">Confirm new password</Label>
-            <Input
+            <PasswordInput
               id="confirmPassword"
-              type="password"
               autoComplete="new-password"
               {...register("confirmPassword")}
             />

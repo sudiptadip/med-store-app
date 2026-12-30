@@ -4,7 +4,6 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  Activity,
   Menu,
   X,
   LogOut,
@@ -26,6 +25,7 @@ import {
 import { toast } from "react-toastify";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { BrandLogo } from "@/components/ui/brand-logo";
 
 const NAV_ICONS = {
   dashboard: LayoutDashboard,
@@ -97,14 +97,8 @@ export function DashboardShell({
 
   const sidebarContent = (
     <div className="flex h-full flex-col">
-      <div className="flex h-16 items-center gap-2.5 border-b border-border px-5">
-        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-xs">
-          <Activity className="h-5 w-5" />
-        </div>
-        <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-foreground">MedVerify</p>
-          <p className="truncate text-xs text-muted-foreground">{portalLabel}</p>
-        </div>
+      <div className="flex h-16 items-center border-b border-border px-5">
+        <BrandLogo size="md" subtitle={portalLabel} />
       </div>
 
       {user.storeName && (

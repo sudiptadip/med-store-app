@@ -1,12 +1,15 @@
 import type { MetadataRoute } from "next";
+import { getSiteUrl } from "@/lib/seo";
 
 export default function robots(): MetadataRoute.Robots {
+  const baseUrl = getSiteUrl();
+
   return {
     rules: [
       {
         userAgent: "*",
+        allow: ["/", "/register"],
         disallow: [
-          "/",
           "/admin",
           "/admin/",
           "/api/",
@@ -14,15 +17,12 @@ export default function robots(): MetadataRoute.Robots {
           "/change-password",
           "/unauthorized",
           "/s/",
-          "/store/inventory",
-          "/store/imports",
-          "/store/categories",
-          "/store/companies",
-          "/store/staff",
-          "/store/reports",
-          "/store/settings",
+          "/store/",
+          "/store",
         ],
       },
     ],
+    sitemap: `${baseUrl}/sitemap.xml`,
+    host: baseUrl,
   };
 }

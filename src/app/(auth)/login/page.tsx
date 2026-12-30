@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -10,6 +11,7 @@ import { LockKeyhole, Mail } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 
 const loginSchema = z.object({
@@ -141,10 +143,9 @@ function LoginForm() {
           <div className="space-y-1.5">
             <Label htmlFor="password">Password</Label>
             <div className="relative">
-              <LockKeyhole className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-              <Input
+              <LockKeyhole className="pointer-events-none absolute left-3 top-2.5 z-10 h-4 w-4 text-muted-foreground" />
+              <PasswordInput
                 id="password"
-                type="password"
                 autoComplete="current-password"
                 placeholder="Enter your password"
                 className="pl-9"
@@ -159,6 +160,13 @@ function LoginForm() {
           <Button type="submit" className="w-full" isLoading={isSubmitting}>
             Sign in
           </Button>
+
+          <p className="pt-1 text-center text-xs text-muted-foreground">
+            New medical store?{" "}
+            <Link href="/register" className="font-semibold text-primary hover:underline">
+              Register your pharmacy
+            </Link>
+          </p>
         </form>
       </CardContent>
     </Card>
