@@ -1,0 +1,15 @@
+{
+  "node": {
+    "c084a4702f56ac1ed2b7b2e0bd63ff43926cb62cc2": {
+      "workers": {
+        "app/api/admin/stores/route": {
+          "moduleId": 13387,
+          "async": false
+        }
+      },
+      "exportedName": "$$RSC_SERVER_CACHE_0",
+      "filename": "src/modules/stores/store.service.ts"
+    }
+  },
+  "edge": {}
+}

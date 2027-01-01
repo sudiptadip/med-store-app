@@ -1,0 +1,3 @@
+{
+  "/(super-admin)/admin/blog/page": "app/(super-admin)/admin/blog/page.js"
+}

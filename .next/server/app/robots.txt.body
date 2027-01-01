@@ -1,0 +1,18 @@
+User-Agent: *
+Allow: /
+Allow: /register
+Allow: /contact
+Allow: /blog
+Allow: /blog/
+Disallow: /admin
+Disallow: /admin/
+Disallow: /api/
+Disallow: /login
+Disallow: /change-password
+Disallow: /unauthorized
+Disallow: /s/
+Disallow: /store/
+Disallow: /store
+
+Host: https://health.upgradedigitalsolutions.in
+Sitemap: https://health.upgradedigitalsolutions.in/sitemap.xml

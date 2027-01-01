@@ -1,0 +1,11 @@
+var R=require("../../chunks/[turbopack]_runtime.js")("server/app/icon.png/route.js")
+R.c("server/chunks/[root-of-the-server]__1jcrz-no6-7jl._.js")
+R.c("server/chunks/node_modules_next_dist_2065r3gwqtl0u._.js")
+R.c("server/chunks/node_modules_next_dist_0_-2xzwmvoxok._.js")
+R.c("server/chunks/node_modules_next_05vk6_fw6n8m_._.js")
+R.c("server/chunks/[root-of-the-server]__12uj0887q1ayr._.js")
+R.c("server/chunks/_042sj8jnzufkl._.js")
+R.c("server/chunks/node_modules_next_dist_compiled_@opentelemetry_api_index_1flpc8x6dsfp6.js")
+R.c("server/chunks/_next-internal_server_app_icon_png_route_actions_mjs_02sst0mi9estw._.js")
+R.m(72755)
+module.exports=R.m(72755).exports

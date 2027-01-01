@@ -1,0 +1,47 @@
+module.exports=[24577,a=>{"use strict";var b=a.i(73629),c=a.i(69846),d=a.i(65179),e=a.i(53661),f=a.i(21130),g=a.i(68221),h=a.i(20352),i=a.i(70916);a.s(["C",0,async function(a){let{ctx:d,targetUserId:g,input:j}=a,k=await (0,b.o)(`SELECT [StoreUserId], [IsPrimaryAdmin], [StaffDesignation], [IsActive]
+     FROM [dbo].[StoreUsers]
+     WHERE [StoreId] = @storeId AND [UserId] = @userId`,[{name:"storeId",type:c.sql.UniqueIdentifier,value:d.storeId},{name:"userId",type:c.sql.UniqueIdentifier,value:g}]);if(!k)throw h.a.notFound("Staff user not found in this store.");if(k.IsPrimaryAdmin&&!1===j.isActive&&!d.isSuperAdmin)throw h.a.forbidden("Store primary admin cannot be deactivated by another store user.");let l=["[UpdatedAt] = SYSUTCDATETIME()"],m=[{name:"storeId",type:c.sql.UniqueIdentifier,value:d.storeId},{name:"userId",type:c.sql.UniqueIdentifier,value:g}];void 0!==j.staffDesignation&&(l.push("[StaffDesignation] = @designation"),m.push({name:"designation",type:c.sql.NVarChar(40),value:j.staffDesignation})),void 0!==j.isActive&&(l.push("[IsActive] = @isActive"),m.push({name:"isActive",type:c.sql.Bit,value:j.isActive})),void 0!==j.canUpdateStock&&(l.push("[CanUpdateStock] = @canUpdateStock"),m.push({name:"canUpdateStock",type:c.sql.Bit,value:j.canUpdateStock})),void 0!==j.canUploadExcel&&(l.push("[CanUploadExcel] = @canUploadExcel"),m.push({name:"canUploadExcel",type:c.sql.Bit,value:j.canUploadExcel})),void 0!==j.canManageSettings&&(l.push("[CanManageSettings] = @canManageSettings"),m.push({name:"canManageSettings",type:c.sql.Bit,value:j.canManageSettings})),void 0!==j.canManageUsers&&(l.push("[CanManageUsers] = @canManageUsers"),m.push({name:"canManageUsers",type:c.sql.Bit,value:j.canManageUsers}));let n=await (0,b.o)(`UPDATE [dbo].[StoreUsers]
+     SET ${l.join(", ")}
+     OUTPUT INSERTED.*
+     WHERE [StoreId] = @storeId AND [UserId] = @userId`,m);return!1===j.isActive&&await (0,f.Y)(g),await (0,i.X)({storeId:d.storeId,actorUserId:d.actor.userId,actorRoleCode:(0,e.j)(d.actor),action:"STORE_USER_UPDATED",entityType:"StoreUsers",entityId:g,oldValues:k,newValues:j,ipAddress:a.ipAddress,userAgent:a.userAgent}),n},"X",0,async function(a,d){let e=["su.[StoreId] = @storeId","u.[DeletedAt] IS NULL"],f=[{name:"storeId",type:c.sql.UniqueIdentifier,value:a.storeId}];void 0!==d.isActive&&(e.push("su.[IsActive] = @isActive"),f.push({name:"isActive",type:c.sql.Bit,value:d.isActive})),d.q&&(e.push("(u.[FullName] LIKE @q ESCAPE '\\' OR u.[Email] LIKE @q ESCAPE '\\')"),f.push({name:"q",type:c.sql.NVarChar(120),value:`%${(0,g.q)(d.q)}%`}));let h=e.join(" AND "),i=(d.page-1)*d.pageSize,j=await (0,b.o)(`SELECT COUNT_BIG(1) AS Total
+     FROM [dbo].[StoreUsers] su
+     INNER JOIN [dbo].[Users] u ON u.[UserId] = su.[UserId]
+     WHERE ${h}`,f);return{items:await (0,b.O)(`SELECT
+       su.[StoreUserId], su.[StoreId], su.[UserId], su.[StaffDesignation],
+       su.[IsPrimaryAdmin], su.[IsActive] AS [MembershipActive], su.[JoinedAt],
+       su.[CanUpdateStock], su.[CanUploadExcel], su.[CanManageSettings], su.[CanManageUsers],
+       u.[FullName], u.[Email], u.[Phone], u.[IsActive] AS [UserActive],
+       u.[MustChangePassword], u.[LastLoginAt],
+       (SELECT TOP 1 r.[RoleCode]
+        FROM [dbo].[UserRoles] ur
+        INNER JOIN [dbo].[Roles] r ON r.[RoleId] = ur.[RoleId]
+        WHERE ur.[UserId] = u.[UserId]
+        ORDER BY CASE r.[RoleCode] WHEN N'SUPER_ADMIN' THEN 1 WHEN N'STORE_ADMIN' THEN 2 ELSE 3 END) AS [RoleCode]
+     FROM [dbo].[StoreUsers] su
+     INNER JOIN [dbo].[Users] u ON u.[UserId] = su.[UserId]
+     WHERE ${h}
+     ORDER BY su.[IsPrimaryAdmin] DESC, su.[JoinedAt] ASC
+     OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY`,[...f,{name:"offset",type:c.sql.Int,value:i},{name:"pageSize",type:c.sql.Int,value:d.pageSize}]),total:Number(j?.Total??0)}},"Y",0,async function(a){let g=await (0,b.o)(`SELECT u.[Email], su.[IsPrimaryAdmin]
+     FROM [dbo].[StoreUsers] su
+     INNER JOIN [dbo].[Users] u ON u.[UserId] = su.[UserId]
+     WHERE su.[StoreId] = @storeId AND su.[UserId] = @userId AND u.[DeletedAt] IS NULL`,[{name:"storeId",type:c.sql.UniqueIdentifier,value:a.ctx.storeId},{name:"userId",type:c.sql.UniqueIdentifier,value:a.targetUserId}]);if(!g)throw h.a.notFound("Staff user not found in this store.");if(g.IsPrimaryAdmin&&!a.ctx.isSuperAdmin&&a.targetUserId!==a.ctx.actor.userId)throw h.a.forbidden("Only Super Admin can reset the primary store admin password.");let j=(0,d.J)(12),k=await (0,d._)(j);await (0,b.N)(`UPDATE [dbo].[Users]
+     SET [PasswordHash] = @hash, [MustChangePassword] = 1, [UpdatedAt] = SYSUTCDATETIME()
+     WHERE [UserId] = @userId`,[{name:"hash",type:c.sql.NVarChar(500),value:k},{name:"userId",type:c.sql.UniqueIdentifier,value:a.targetUserId}]);let l=await (0,f.Y)(a.targetUserId);return await (0,i.X)({storeId:a.ctx.storeId,actorUserId:a.ctx.actor.userId,actorRoleCode:(0,e.j)(a.ctx.actor),action:"STORE_USER_PASSWORD_RESET",entityType:"Users",entityId:a.targetUserId,newValues:{email:g.Email,revokedSessions:l},ipAddress:a.ipAddress,userAgent:a.userAgent}),{email:g.Email,temporaryPassword:j,revokedSessions:l}},"k",0,async function(a){let d=await (0,b.o)("SELECT [IsPrimaryAdmin] FROM [dbo].[StoreUsers] WHERE [StoreId] = @storeId AND [UserId] = @userId",[{name:"storeId",type:c.sql.UniqueIdentifier,value:a.ctx.storeId},{name:"userId",type:c.sql.UniqueIdentifier,value:a.targetUserId}]);if(!d)throw h.a.notFound("Staff user not found in this store.");if(d.IsPrimaryAdmin)throw h.a.forbidden("Cannot remove the primary store admin.");return await (0,b.N)(`UPDATE [dbo].[StoreUsers]
+     SET [IsActive] = 0, [UpdatedAt] = SYSUTCDATETIME()
+     WHERE [StoreId] = @storeId AND [UserId] = @userId`,[{name:"storeId",type:c.sql.UniqueIdentifier,value:a.ctx.storeId},{name:"userId",type:c.sql.UniqueIdentifier,value:a.targetUserId}]),await (0,f.Y)(a.targetUserId),await (0,i.X)({storeId:a.ctx.storeId,actorUserId:a.ctx.actor.userId,actorRoleCode:(0,e.j)(a.ctx.actor),action:"STORE_USER_REMOVED",entityType:"StoreUsers",entityId:a.targetUserId,ipAddress:a.ipAddress,userAgent:a.userAgent}),{removed:!0}},"n",0,async function(a){let{ctx:f,input:g}=a;if("STORE_ADMIN"===g.roleCode&&!f.isSuperAdmin&&"OWNER"===g.staffDesignation)throw h.a.forbidden("Only Super Admin can assign the OWNER designation.");let j=(0,d.J)(12),k=await (0,d._)(j);return(0,b.P)(async d=>{if(await (0,b.o)("SELECT [UserId] FROM [dbo].[Users] WHERE [Email] = @email AND [DeletedAt] IS NULL",[{name:"email",type:c.sql.NVarChar(160),value:g.email}],d))throw h.a.conflict("A user with this email already exists.",{email:["Use a unique email address."]});let l=await (0,b.o)("SELECT [RoleId] FROM [dbo].[Roles] WHERE [RoleCode] = @roleCode AND [IsActive] = 1",[{name:"roleCode",type:c.sql.NVarChar(50),value:g.roleCode}],d);if(!l)throw h.a.badRequest(`Role '${g.roleCode}' does not exist.`);let m=await (0,b.o)(`INSERT INTO [dbo].[Users]
+         ([FullName], [Email], [Phone], [PasswordHash], [EmailVerified], [IsActive], [MustChangePassword], [CreatedByUserId])
+       OUTPUT INSERTED.[UserId], INSERTED.[FullName], INSERTED.[Email]
+       VALUES
+         (@fullName, @email, @phone, @passwordHash, 1, 1, 1, @actorId)`,[{name:"fullName",type:c.sql.NVarChar(120),value:g.fullName},{name:"email",type:c.sql.NVarChar(160),value:g.email},{name:"phone",type:c.sql.NVarChar(30),value:g.phone??null},{name:"passwordHash",type:c.sql.NVarChar(500),value:k},{name:"actorId",type:c.sql.UniqueIdentifier,value:f.actor.userId}],d);await (0,b.N)(`INSERT INTO [dbo].[UserRoles] ([UserId], [RoleId], [AssignedByUserId])
+       VALUES (@userId, @roleId, @actorId)`,[{name:"userId",type:c.sql.UniqueIdentifier,value:m.UserId},{name:"roleId",type:c.sql.UniqueIdentifier,value:l.RoleId},{name:"actorId",type:c.sql.UniqueIdentifier,value:f.actor.userId}],d);let n="STORE_ADMIN"===g.roleCode||"STORE_ADMIN"===g.staffDesignation,o=await (0,b.o)(`INSERT INTO [dbo].[StoreUsers]
+         ([StoreId], [UserId], [StaffDesignation], [IsPrimaryAdmin], [IsActive], [AddedByUserId],
+          [CanUpdateStock], [CanUploadExcel], [CanManageSettings], [CanManageUsers])
+       OUTPUT INSERTED.[StoreUserId], INSERTED.[StoreId], INSERTED.[UserId], INSERTED.[StaffDesignation],
+              INSERTED.[IsPrimaryAdmin], INSERTED.[IsActive],
+              INSERTED.[CanUpdateStock], INSERTED.[CanUploadExcel],
+              INSERTED.[CanManageSettings], INSERTED.[CanManageUsers]
+       VALUES
+         (@storeId, @userId, @designation, 0, 1, @actorId,
+          @canUpdateStock, @canUploadExcel, @canManageSettings, @canManageUsers)`,[{name:"storeId",type:c.sql.UniqueIdentifier,value:f.storeId},{name:"userId",type:c.sql.UniqueIdentifier,value:m.UserId},{name:"designation",type:c.sql.NVarChar(40),value:g.staffDesignation},{name:"actorId",type:c.sql.UniqueIdentifier,value:f.actor.userId},{name:"canUpdateStock",type:c.sql.Bit,value:g.canUpdateStock??!0},{name:"canUploadExcel",type:c.sql.Bit,value:g.canUploadExcel??n},{name:"canManageSettings",type:c.sql.Bit,value:g.canManageSettings??n},{name:"canManageUsers",type:c.sql.Bit,value:g.canManageUsers??n}],d);return await (0,i.X)({storeId:f.storeId,actorUserId:f.actor.userId,actorRoleCode:(0,e.j)(f.actor),action:"STORE_USER_ADDED",entityType:"StoreUsers",entityId:m.UserId,newValues:{email:m.Email,roleCode:g.roleCode,staffDesignation:g.staffDesignation},ipAddress:a.ipAddress,userAgent:a.userAgent},d),{user:m,membership:o,roleCode:g.roleCode,temporaryPassword:j}})}])}];
+
+//# sourceMappingURL=src_modules_users_users_service_ts_17-_so0w3o20y._.js.map

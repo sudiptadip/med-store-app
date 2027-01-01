@@ -1,0 +1,3 @@
+(()=>{"use strict";module.exports=[205,a=>{var b=a.i(62810);a.s(["z",0,b])},89104,a=>{let b=new Map;a.s(["I",0,function(a,c,d){let e=Date.now();if(!(b.size<2e3))for(let[a,c]of b)c.resetAt<=e&&b.delete(a);let f=b.get(a);if(!f||f.resetAt<=e){let f=e+d;return b.set(a,{count:1,resetAt:f}),{allowed:!0,remaining:Math.max(0,c-1),resetAt:f}}return(f.count+=1,f.count>c)?{allowed:!1,remaining:0,resetAt:f.resetAt}:{allowed:!0,remaining:Math.max(0,c-f.count),resetAt:f.resetAt}},"p",0,function(a){let b=a.get("x-forwarded-for");return b?b.split(",")[0]?.trim()||"unknown":a.get("x-real-ip")?.trim()||"local"}])}];})()
+
+//# sourceMappingURL=_0tt7w4lje1_yy._.js.map

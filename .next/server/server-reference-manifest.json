@@ -1,0 +1,28 @@
+{
+  "node": {
+    "c084a4702f56ac1ed2b7b2e0bd63ff43926cb62cc2": {
+      "workers": {
+        "app/api/admin/stores/[storeId]/route": {
+          "moduleId": 37426,
+          "async": false
+        },
+        "app/api/admin/stores/route": {
+          "moduleId": 13387,
+          "async": false
+        },
+        "app/api/public/stores/[slug]/route": {
+          "moduleId": 36290,
+          "async": false
+        },
+        "app/api/store/imports/[batchId]/commit/route": {
+          "moduleId": 6797,
+          "async": false
+        }
+      },
+      "filename": "src/modules/stores/store.service.ts",
+      "exportedName": "$$RSC_SERVER_CACHE_0"
+    }
+  },
+  "edge": {},
+  "encryptionKey": "bznDgoZ1biUhHq8EwpeKZEcPq8RXqEHwuXs+K5jxYa0="
+}
