@@ -10,7 +10,9 @@ import {
   History,
   Languages,
   Lock,
+  Mail,
   MessageSquare,
+  Phone,
   QrCode,
   ShieldCheck,
   Users,
@@ -23,7 +25,17 @@ import { StorePreview } from "@/components/home/store-preview";
 import { HomeFaq } from "@/components/home/home-faq";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { HOME_FAQ_ITEMS } from "@/lib/home-content";
-import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_UNIT, getSiteUrl } from "@/lib/seo";
+import {
+  SITE_DESCRIPTION,
+  SITE_EMAIL,
+  SITE_NAME,
+  SITE_PHONE,
+  SITE_PHONE_HREF,
+  SITE_SUPPORT_HOURS,
+  SITE_TITLE,
+  SITE_UNIT,
+  getSiteUrl,
+} from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: {
@@ -203,6 +215,27 @@ export default function HomePage() {
         parentOrganization: {
           "@type": "Organization",
           name: "Krishna Industries",
+        },
+        contactPoint: {
+          "@type": "ContactPoint",
+          telephone: `+91-${SITE_PHONE}`,
+          email: SITE_EMAIL,
+          contactType: "customer support",
+          areaServed: "IN",
+          hoursAvailable: {
+            "@type": "OpeningHoursSpecification",
+            dayOfWeek: [
+              "Monday",
+              "Tuesday",
+              "Wednesday",
+              "Thursday",
+              "Friday",
+              "Saturday",
+              "Sunday",
+            ],
+            opens: "00:00",
+            closes: "23:59",
+          },
         },
       },
       {
@@ -465,6 +498,26 @@ export default function HomePage() {
                 Register your pharmacy now, claim your store URL, and upload your first
                 medicine sheet in minutes.
               </p>
+              <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-300">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-500/40 bg-teal-500/10 px-2.5 py-1 font-semibold text-teal-300">
+                  <span className="h-1.5 w-1.5 rounded-full bg-teal-400" aria-hidden="true" />
+                  {SITE_SUPPORT_HOURS}
+                </span>
+                <a
+                  href={SITE_PHONE_HREF}
+                  className="inline-flex items-center gap-1.5 font-medium text-slate-200 transition-colors hover:text-white"
+                >
+                  <Phone className="h-3.5 w-3.5 text-teal-400" />
+                  {SITE_PHONE}
+                </a>
+                <a
+                  href={`mailto:${SITE_EMAIL}`}
+                  className="inline-flex items-center gap-1.5 font-medium text-slate-200 transition-colors hover:text-white"
+                >
+                  <Mail className="h-3.5 w-3.5 text-teal-400" />
+                  {SITE_EMAIL}
+                </a>
+              </div>
             </div>
             <div className="flex flex-wrap items-center gap-3 shrink-0">
               <a
@@ -486,34 +539,65 @@ export default function HomePage() {
       </main>
 
       <footer className="border-t border-slate-800 bg-[#08111b] py-8 text-slate-400">
-        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-4 sm:flex-row sm:items-center sm:px-6">
-          <BrandLogo
-            size="sm"
-            theme="dark"
-            subtitle={SITE_UNIT}
-          />
+        <div className="mx-auto max-w-6xl space-y-6 px-4 sm:px-6">
+          <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
+            <BrandLogo
+              size="sm"
+              theme="dark"
+              subtitle={SITE_UNIT}
+            />
 
-          <nav className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium">
-            <Link href="/register" className="hover:text-white transition-colors">
-              Register store
-            </Link>
-            <Link href="/login" className="hover:text-white transition-colors">
-              Sign in
-            </Link>
-            <a href="#preview" className="hover:text-white transition-colors">
-              Live preview
-            </a>
-            <a href="#how-it-works" className="hover:text-white transition-colors">
-              How it works
-            </a>
-            <a href="#faq" className="hover:text-white transition-colors">
-              FAQ
-            </a>
-          </nav>
+            <nav className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium">
+              <Link href="/register" className="hover:text-white transition-colors">
+                Register store
+              </Link>
+              <Link href="/login" className="hover:text-white transition-colors">
+                Sign in
+              </Link>
+              <a href="#preview" className="hover:text-white transition-colors">
+                Live preview
+              </a>
+              <a href="#how-it-works" className="hover:text-white transition-colors">
+                How it works
+              </a>
+              <a href="#faq" className="hover:text-white transition-colors">
+                FAQ
+              </a>
+              <Link href="/blog" className="hover:text-white transition-colors">
+                Blog
+              </Link>
+              <Link href="/contact" className="hover:text-white transition-colors">
+                Contact
+              </Link>
+            </nav>
+          </div>
 
-          <p className="text-xs text-slate-500">
-            © 2026 {SITE_NAME} · {SITE_UNIT}. All rights reserved.
-          </p>
+          <div className="flex flex-col items-start justify-between gap-4 border-t border-slate-800/80 pt-5 text-xs sm:flex-row sm:items-center">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-slate-300">
+              <span className="inline-flex items-center gap-1.5 font-semibold text-teal-300">
+                <span className="h-1.5 w-1.5 rounded-full bg-teal-400" aria-hidden="true" />
+                {SITE_SUPPORT_HOURS}
+              </span>
+              <a
+                href={SITE_PHONE_HREF}
+                className="inline-flex items-center gap-1.5 transition-colors hover:text-white"
+              >
+                <Phone className="h-3.5 w-3.5 text-slate-400" />
+                {SITE_PHONE}
+              </a>
+              <a
+                href={`mailto:${SITE_EMAIL}`}
+                className="inline-flex items-center gap-1.5 transition-colors hover:text-white"
+              >
+                <Mail className="h-3.5 w-3.5 text-slate-400" />
+                {SITE_EMAIL}
+              </a>
+            </div>
+
+            <p className="text-slate-500">
+              © 2026 {SITE_NAME} · {SITE_UNIT}. All rights reserved.
+            </p>
+          </div>
         </div>
       </footer>
     </div>

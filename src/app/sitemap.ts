@@ -1,16 +1,18 @@
 import type { MetadataRoute } from "next";
 import { getSiteUrl } from "@/lib/seo";
+import { listPublishedBlogSitemapEntries } from "@/modules/blog/blog.service";
 
 /**
- * Only public platform marketing pages are listed here.
+ * Only public platform marketing pages and published (indexable) blog posts are listed here.
  * Individual medical store (/store/<slug>) URLs remain intentionally omitted
  * so tenants cannot be enumerated or discovered across stores.
  */
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = getSiteUrl();
   const lastModified = new Date("2026-12-30T00:00:00.000Z");
+  const blogEntries = await listPublishedBlogSitemapEntries();
 
-  return [
+  const staticPages: MetadataRoute.Sitemap = [
     {
       url: `${baseUrl}/`,
       lastModified,
@@ -23,5 +25,27 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.9,
     },
+    {
+      url: `${baseUrl}/blog`,
+      lastModified:
+        blogEntries[0]?.UpdatedAt ? new Date(blogEntries[0].UpdatedAt) : lastModified,
+      changeFrequency: "weekly",
+      priority: 0.85,
+    },
+    {
+      url: `${baseUrl}/contact`,
+      lastModified,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
   ];
+
+  const blogPostPages: MetadataRoute.Sitemap = blogEntries.map((entry) => ({
+    url: `${baseUrl}/blog/${entry.Slug}`,
+    lastModified: new Date(entry.UpdatedAt || entry.PublishedAt || lastModified),
+    changeFrequency: "monthly",
+    priority: 0.75,
+  }));
+
+  return [...staticPages, ...blogPostPages];
 }

@@ -9,6 +9,7 @@ const ADMIN_NAV: NavItem[] = [
   { label: "Store Users", href: "/admin/users", icon: "users" },
   { label: "Medicine Categories", href: "/admin/categories", icon: "categories" },
   { label: "Medicine Companies", href: "/admin/companies", icon: "companies" },
+  { label: "Blog Posts", href: "/admin/blog", icon: "blog" },
   { label: "Reports", href: "/admin/reports", icon: "reports" },
   { label: "Audit Logs", href: "/admin/audit-logs", icon: "audit" },
   { label: "Settings", href: "/admin/settings", icon: "settings" },

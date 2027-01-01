@@ -2,8 +2,16 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowRight, Menu, X } from "lucide-react";
+import { ArrowRight, Mail, Menu, Phone, X } from "lucide-react";
 import { BrandLogo } from "@/components/ui/brand-logo";
+import {
+  SITE_EMAIL,
+  SITE_NAME,
+  SITE_PHONE,
+  SITE_PHONE_HREF,
+  SITE_SUPPORT_HOURS,
+  SITE_UNIT,
+} from "@/lib/seo";
 
 interface HomeHeaderProps {
   dashboardHref: string | null;
@@ -16,8 +24,32 @@ export function HomeHeader({ dashboardHref, userName }: HomeHeaderProps) {
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
       {/* Grounded top utility strip matching the storefront */}
-      <div className="bg-[#0b1622] px-4 py-1.5 text-center text-[11px] font-medium tracking-wide text-slate-200">
-        Upgrade Pharma · A Unit of Krishna Industries · Built for retail &amp; hospital medical stores
+      <div className="bg-[#0b1622] px-4 py-1.5 text-[11px] font-medium tracking-wide text-slate-200">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-4 gap-y-1 sm:justify-between">
+          <span>
+            {SITE_NAME} · {SITE_UNIT}
+          </span>
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-slate-300">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-teal-300">
+              <span className="h-1.5 w-1.5 rounded-full bg-teal-400" aria-hidden="true" />
+              {SITE_SUPPORT_HOURS}
+            </span>
+            <a
+              href={SITE_PHONE_HREF}
+              className="inline-flex items-center gap-1 transition-colors hover:text-white"
+            >
+              <Phone className="h-3 w-3" />
+              {SITE_PHONE}
+            </a>
+            <a
+              href={`mailto:${SITE_EMAIL}`}
+              className="hidden items-center gap-1 transition-colors hover:text-white sm:inline-flex"
+            >
+              <Mail className="h-3 w-3" />
+              {SITE_EMAIL}
+            </a>
+          </div>
+        </div>
       </div>
 
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
@@ -26,18 +58,24 @@ export function HomeHeader({ dashboardHref, userName }: HomeHeaderProps) {
         </Link>
 
         <nav className="hidden items-center gap-7 text-sm font-medium text-slate-600 md:flex">
-          <a href="#preview" className="hover:text-[#0b1622] transition-colors">
+          <a href="/#preview" className="hover:text-[#0b1622] transition-colors">
             Preview
           </a>
-          <a href="#how-it-works" className="hover:text-[#0b1622] transition-colors">
+          <a href="/#how-it-works" className="hover:text-[#0b1622] transition-colors">
             How it works
           </a>
-          <a href="#features" className="hover:text-[#0b1622] transition-colors">
+          <a href="/#features" className="hover:text-[#0b1622] transition-colors">
             Features
           </a>
-          <a href="#faq" className="hover:text-[#0b1622] transition-colors">
+          <a href="/#faq" className="hover:text-[#0b1622] transition-colors">
             FAQ
           </a>
+          <Link href="/blog" className="hover:text-[#0b1622] transition-colors">
+            Blog
+          </Link>
+          <Link href="/contact" className="hover:text-[#0b1622] transition-colors">
+            Contact
+          </Link>
         </nav>
 
         <div className="hidden items-center gap-3 md:flex">
@@ -65,7 +103,7 @@ export function HomeHeader({ dashboardHref, userName }: HomeHeaderProps) {
                 Sign in
               </Link>
               <a
-                href="#register"
+                href="/#register"
                 className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#0f766e] px-4 text-sm font-medium text-white transition-colors hover:bg-[#115e59]"
               >
                 Register store
@@ -88,10 +126,10 @@ export function HomeHeader({ dashboardHref, userName }: HomeHeaderProps) {
         <div className="border-t border-slate-200 bg-white px-4 pb-4 pt-3 md:hidden">
           <nav className="flex flex-col gap-1 text-sm font-medium text-slate-700">
             {[
-              { href: "#preview", label: "Preview" },
-              { href: "#how-it-works", label: "How it works" },
-              { href: "#features", label: "Features" },
-              { href: "#faq", label: "FAQ" },
+              { href: "/#preview", label: "Preview" },
+              { href: "/#how-it-works", label: "How it works" },
+              { href: "/#features", label: "Features" },
+              { href: "/#faq", label: "FAQ" },
             ].map((item) => (
               <a
                 key={item.href}
@@ -102,6 +140,20 @@ export function HomeHeader({ dashboardHref, userName }: HomeHeaderProps) {
                 {item.label}
               </a>
             ))}
+            <Link
+              href="/blog"
+              onClick={() => setMenuOpen(false)}
+              className="rounded-lg px-3 py-2 hover:bg-slate-50"
+            >
+              Blog
+            </Link>
+            <Link
+              href="/contact"
+              onClick={() => setMenuOpen(false)}
+              className="rounded-lg px-3 py-2 hover:bg-slate-50"
+            >
+              Contact
+            </Link>
           </nav>
           <div className="mt-3 flex flex-col gap-2 border-t border-slate-100 pt-3">
             {dashboardHref ? (
@@ -116,7 +168,7 @@ export function HomeHeader({ dashboardHref, userName }: HomeHeaderProps) {
             ) : (
               <>
                 <a
-                  href="#register"
+                  href="/#register"
                   onClick={() => setMenuOpen(false)}
                   className="inline-flex h-10 items-center justify-center rounded-lg bg-[#0f766e] px-4 text-sm font-medium text-white"
                 >

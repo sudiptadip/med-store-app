@@ -20,6 +20,7 @@ import {
   Tags,
   Factory,
   BarChart3,
+  BookOpen,
   PlusCircle,
 } from "lucide-react";
 import { toast } from "react-toastify";
@@ -34,6 +35,7 @@ const NAV_ICONS = {
   categories: Tags,
   companies: Factory,
   reports: BarChart3,
+  blog: BookOpen,
   audit: ClipboardList,
   inventory: Package,
   add: PlusCircle,

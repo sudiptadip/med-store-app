@@ -1229,6 +1229,23 @@ export function PublicStoreClient({
               </Link>
             </p>
             <p>{t.partnerNote}</p>
+            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-slate-400">
+              <span className="font-medium text-teal-300">24×7 Support</span>
+              <span aria-hidden="true">·</span>
+              <a
+                href="tel:+917980373694"
+                className="transition-colors hover:text-white hover:underline"
+              >
+                7980373694
+              </a>
+              <span aria-hidden="true">·</span>
+              <a
+                href="mailto:upgradedigital1989@gmail.com"
+                className="transition-colors hover:text-white hover:underline"
+              >
+                upgradedigital1989@gmail.com
+              </a>
+            </p>
           </div>
         </div>
       </footer>

@@ -1,5 +1,9 @@
 export const SITE_NAME = "Upgrade Pharma";
 export const SITE_UNIT = "A Unit of Krishna Industries";
+export const SITE_EMAIL = "upgradedigital1989@gmail.com";
+export const SITE_PHONE = "7980373694";
+export const SITE_PHONE_HREF = "tel:+917980373694";
+export const SITE_SUPPORT_HOURS = "24×7 Support";
 export const SITE_TAGLINE = "Pharmacy Stock & Drug Licence Portal";
 export const SITE_TITLE = "Upgrade Pharma — Put Your Medical Store Stock & Drug Licence Online";
 export const SITE_DESCRIPTION =
