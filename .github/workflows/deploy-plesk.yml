@@ -1,4 +1,4 @@
-name: Deploy to Windows Plesk (FTPS)
+name: Build & Deploy to Windows Plesk (Git Branch)
 
 on:
   push:
@@ -6,21 +6,20 @@ on:
       - main
   workflow_dispatch:
 
-# Prevent overlapping FTPS uploads on rapid pushes to main.
-# Keep cancel-in-progress: false so an active upload is not left half-written.
 concurrency:
   group: plesk-production-deploy
   cancel-in-progress: false
 
+# Needed so GITHUB_TOKEN can force-push the built bundle to the `plesk-deploy` branch.
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-and-deploy:
-    name: Build Standalone & Deploy via FTPS
+    name: Build Standalone & Publish to plesk-deploy
     # Use windows-latest so native runtime binaries (e.g. sharp) match Windows Plesk (IIS + iisnode).
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
 
     steps:
       - name: Checkout repository
@@ -29,36 +28,19 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ vars.NODE_VERSION || '24' }}
+          node-version: ${{ vars.NODE_VERSION || '22' }}
           cache: npm
 
-      - name: Validate required secrets and normalize remote dir
-        id: config
+      - name: Validate required configuration
         shell: pwsh
         env:
-          PLESK_FTP_SERVER: ${{ secrets.PLESK_FTP_SERVER }}
-          PLESK_FTP_USERNAME: ${{ secrets.PLESK_FTP_USERNAME }}
-          PLESK_FTP_PASSWORD: ${{ secrets.PLESK_FTP_PASSWORD }}
-          PLESK_REMOTE_DIR: ${{ secrets.PLESK_REMOTE_DIR }}
           NEXT_PUBLIC_APP_URL: ${{ vars.NEXT_PUBLIC_APP_URL || secrets.NEXT_PUBLIC_APP_URL }}
         run: |
-          $missing = @()
-          if ([string]::IsNullOrWhiteSpace($env:PLESK_FTP_SERVER))   { $missing += 'secret: PLESK_FTP_SERVER' }
-          if ([string]::IsNullOrWhiteSpace($env:PLESK_FTP_USERNAME)) { $missing += 'secret: PLESK_FTP_USERNAME' }
-          if ([string]::IsNullOrWhiteSpace($env:PLESK_FTP_PASSWORD)) { $missing += 'secret: PLESK_FTP_PASSWORD' }
-          if ([string]::IsNullOrWhiteSpace($env:NEXT_PUBLIC_APP_URL)) { $missing += 'variable or secret: NEXT_PUBLIC_APP_URL' }
-
-          if ($missing.Count -gt 0) {
-            Write-Error ("Missing required GitHub Actions configuration:`n - " + ($missing -join "`n - ") + "`nSee docs/PLESK_GITHUB_DEPLOY.md for setup instructions.")
+          if ([string]::IsNullOrWhiteSpace($env:NEXT_PUBLIC_APP_URL)) {
+            Write-Error "Missing required GitHub Actions variable or secret: NEXT_PUBLIC_APP_URL (e.g. https://health.upgradedigitalsolutions.in)."
             exit 1
           }
-
-          $remoteDir = if ([string]::IsNullOrWhiteSpace($env:PLESK_REMOTE_DIR)) { '/httpdocs/' } else { $env:PLESK_REMOTE_DIR.Trim() }
-          if (-not $remoteDir.EndsWith('/')) {
-            $remoteDir = "$remoteDir/"
-          }
-          "remote_dir=$remoteDir" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
-          Write-Host "Deploying to remote directory: $remoteDir"
+          Write-Host "Build configured for: $env:NEXT_PUBLIC_APP_URL"
 
       - name: Install dependencies
         run: npm ci
@@ -110,32 +92,70 @@ jobs:
 
           Write-Host "Verified standalone output, IIS named-pipe patch, and zero symlinks/junctions."
 
-      - name: Deploy standalone bundle to Plesk via FTPS
-        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
-        with:
-          server: ${{ secrets.PLESK_FTP_SERVER }}
-          username: ${{ secrets.PLESK_FTP_USERNAME }}
-          password: ${{ secrets.PLESK_FTP_PASSWORD }}
-          protocol: ftps
-          port: ${{ vars.PLESK_FTP_PORT || 21 }}
-          # Change GitHub variable PLESK_FTP_SECURITY to "loose" only if your host uses a self-signed/mismatched TLS cert.
-          security: ${{ vars.PLESK_FTP_SECURITY || 'strict' }}
-          local-dir: .next/standalone/
-          server-dir: ${{ steps.config.outputs.remote_dir }}
-          dangerous-clean-slate: false
-          # NOTE: Defining a custom exclude list overrides the action's defaults (which otherwise skip node_modules).
-          # Standalone output MUST include node_modules/, so we intentionally do NOT exclude node_modules here.
-          # We DO exclude Plesk-managed files so deploys never overwrite web.config, iisnode logs, or server-side .env files.
-          exclude: |
-            **/.git*
-            **/.git*/**
-            **/node_modules/.cache/**
-            .next/cache/**
-            web.config
-            iisnode/**
-            **/iisnode/**
-            .env
-            .env.*
-            logs/**
-            plesk-deploy.zip
-            app_offline.htm
+      - name: Publish standalone bundle to plesk-deploy branch
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $deployDir = Join-Path $env:RUNNER_TEMP 'plesk-deploy-repo'
+          if (Test-Path $deployDir) { Remove-Item $deployDir -Recurse -Force }
+          New-Item -ItemType Directory -Path $deployDir | Out-Null
+
+          # Copy all standalone output files (including .next/ and node_modules/)
+          robocopy ".next\standalone" "$deployDir" /E /COPY:DAT /R:2 /W:1 /NFL /NDL /NJH /NJS
+          $roboCode = $LASTEXITCODE
+          if ($roboCode -ge 8) {
+            Write-Error "robocopy failed with exit code $roboCode"
+            exit $roboCode
+          }
+          $global:LASTEXITCODE = 0
+
+          # Ensure no stray .env files or nested .git directories are ever published
+          foreach ($pattern in @('.env', '.env.*', '.git')) {
+            Get-ChildItem -Path $deployDir -Filter $pattern -Force -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force
+          }
+
+          # Preserve binary/exact line endings across Windows checkouts
+          Set-Content -Path (Join-Path $deployDir '.gitattributes') -Value "* -text" -Encoding ascii
+
+          Push-Location $deployDir
+          try {
+            git init -b plesk-deploy
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git config core.autocrlf false
+            git config core.safecrlf false
+            git config core.longpaths true
+
+            git add -A
+            $shortSha = $env:GITHUB_SHA.Substring(0, 7)
+            git commit -q -m "deploy: build from main ($shortSha)"
+
+            $remoteUrl = "https://x-access-token:$($env:GITHUB_TOKEN)@github.com/$($env:GITHUB_REPOSITORY).git"
+            git remote add origin $remoteUrl
+            git push --force origin plesk-deploy
+            if ($LASTEXITCODE -ne 0) {
+              Write-Error "Failed to push plesk-deploy branch."
+              exit $LASTEXITCODE
+            }
+          } finally {
+            Pop-Location
+          }
+
+          Write-Host "Published standalone bundle to branch: plesk-deploy"
+
+      - name: Trigger Plesk Git webhook
+        shell: pwsh
+        env:
+          PLESK_WEBHOOK_URL: ${{ secrets.PLESK_WEBHOOK_URL }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:PLESK_WEBHOOK_URL)) {
+            Write-Host "PLESK_WEBHOOK_URL secret is not set yet. Skipping webhook call (add it after connecting Plesk -> Git, or click 'Pull now' in Plesk)."
+            exit 0
+          }
+
+          Write-Host "Triggering Plesk Git deployment webhook..."
+          # Use -SkipCertificateCheck because Plesk panels accessed via IP often present a wildcard host cert (*.theserverindia.com).
+          $response = Invoke-WebRequest -Uri $env:PLESK_WEBHOOK_URL.Trim() -Method Post -UseBasicParsing -SkipCertificateCheck -TimeoutSec 60
+          Write-Host "Plesk webhook responded with HTTP $($response.StatusCode)."
