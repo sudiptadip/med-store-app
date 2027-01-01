@@ -9,8 +9,49 @@ const staticSrc = path.join(rootDir, ".next", "static");
 const staticDest = path.join(standaloneDir, ".next", "static");
 const publicSrc = path.join(rootDir, "public");
 const publicDest = path.join(standaloneDir, "public");
+const webConfigDest = path.join(standaloneDir, "web.config");
 const zipPath = path.join(rootDir, "plesk-deploy.zip");
 const shouldZip = process.argv.includes("--zip");
+
+const IIS_WEB_CONFIG = `<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+  <system.webServer>
+    <iisnode loggingEnabled="false" devErrorsEnabled="false" nodeProcessCommandLine="node.exe" />
+
+    <!-- Registers server.js as the Node.js application entry point -->
+    <handlers>
+      <add name="iisnode" path="server.js" verb="*" modules="iisnode" />
+    </handlers>
+
+    <rewrite>
+      <rules>
+        <!-- Never allow IIS static file serving to expose .env* or .git files -->
+        <rule name="BlockSensitiveFiles" stopProcessing="true">
+          <match url="^(\\.env|\\.git)" ignoreCase="true" />
+          <action type="CustomResponse" statusCode="404" />
+        </rule>
+        <!-- Serve existing static files directly; route everything else to Next.js server.js -->
+        <rule name="NextJsRoutes" stopProcessing="true">
+          <match url=".*" />
+          <conditions logicalGrouping="MatchAll">
+            <add input="{REQUEST_FILENAME}" matchType="IsFile" negate="true" />
+          </conditions>
+          <action type="Rewrite" url="server.js" />
+        </rule>
+      </rules>
+    </rewrite>
+
+    <!-- Let Next.js return its own HTML error pages and JSON API error responses -->
+    <httpErrors existingResponse="PassThrough" />
+
+    <tracing>
+      <traceFailedRequests>
+        <clear />
+      </traceFailedRequests>
+    </tracing>
+  </system.webServer>
+</configuration>
+`;
 
 function run(command, extraEnv = {}, cwd = rootDir) {
   console.log(`\n> ${command}`);
@@ -124,16 +165,16 @@ function createZipArchive() {
   console.log(`\nCreated deployment archive: ${zipPath}`);
 }
 
-console.log("Step 1/6: Generating Prisma client...");
+console.log("Step 1/7: Generating Prisma client...");
 run("npm run db:generate");
 
-console.log("\nStep 2/6: Building Next.js standalone bundle...");
+console.log("\nStep 2/7: Building Next.js standalone bundle...");
 run("npm run build", { NEXT_OUTPUT_STANDALONE: "true" });
 
-console.log("\nStep 3/6: Patching standalone server.js for IIS/iisnode named pipes...");
+console.log("\nStep 3/7: Patching standalone server.js for IIS/iisnode named pipes...");
 patchServerJsForIisNode(standaloneServerPath);
 
-console.log("\nStep 4/6: Copying static assets into .next/standalone...");
+console.log("\nStep 4/7: Copying static assets into .next/standalone...");
 if (fs.existsSync(staticSrc)) {
   fs.mkdirSync(path.dirname(staticDest), { recursive: true });
   fs.cpSync(staticSrc, staticDest, { recursive: true, force: true });
@@ -149,16 +190,20 @@ if (fs.existsSync(publicSrc)) {
 
 // Turbopack/Next.js on Windows emits absolute NTFS junction points for serverExternalPackages
 // (e.g. exceljs, mssql, @prisma/client). Replace them with real copies so FTPS deploys work on Plesk.
-console.log("\nStep 5/6: Materializing symlinks/junctions inside .next/standalone...");
+console.log("\nStep 5/7: Materializing symlinks/junctions inside .next/standalone...");
 materializeSymlinksAndJunctions(standaloneDir);
 
 // Never bundle local .env files into the deployment artifact; configure runtime vars in Plesk.
-console.log("\nStep 6/6: Stripping copied .env files from .next/standalone...");
+console.log("\nStep 6/7: Stripping copied .env files from .next/standalone...");
 for (const entry of fs.readdirSync(standaloneDir)) {
   if (entry === ".env" || entry.startsWith(".env.")) {
     removeIfExists(path.join(standaloneDir, entry));
   }
 }
+
+console.log("\nStep 7/7: Writing Windows IIS/iisnode web.config into .next/standalone...");
+fs.writeFileSync(webConfigDest, IIS_WEB_CONFIG, "utf8");
+console.log("Wrote .next/standalone/web.config");
 
 if (shouldZip) {
   console.log("\nOptional step: Creating plesk-deploy.zip...");

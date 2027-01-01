@@ -67,6 +67,7 @@ jobs:
           $required = @(
             '.next/standalone/server.js',
             '.next/standalone/package.json',
+            '.next/standalone/web.config',
             '.next/standalone/.next/static',
             '.next/standalone/node_modules'
           )
