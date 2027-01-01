@@ -91,17 +91,24 @@ function patchServerJsForIisNode(filePath) {
     }
   }
 
-  if (patched) {
-    fs.writeFileSync(filePath, content, "utf8");
-    console.log("Patched .next/standalone/server.js for Windows IIS/iisnode named pipes.");
-  } else if (content.includes("const currentPort = process.env.PORT || 3000")) {
-    console.log(".next/standalone/server.js already patched for named pipes.");
-  } else {
+  if (!patched && !content.includes("const currentPort = process.env.PORT || 3000")) {
     throw new Error(
       "Could not find the expected currentPort parseInt(...) line in .next/standalone/server.js. " +
         "Inspect server.js and update patchServerJsForIisNode() before deploying to Windows Plesk."
     );
   }
+
+  // Stamp a unique build comment so IIS/iisnode always detects a changed server.js and restarts automatically.
+  const buildId = process.env.GITHUB_SHA || new Date().toISOString();
+  content = content.replace(/^\/\/ plesk-build:.*\r?\n/, "");
+  content = `// plesk-build: ${buildId} (${new Date().toISOString()})\n${content}`;
+
+  fs.writeFileSync(filePath, content, "utf8");
+  console.log(
+    patched
+      ? `Patched .next/standalone/server.js for Windows IIS/iisnode named pipes (build stamp: ${buildId}).`
+      : `Stamped .next/standalone/server.js for iisnode auto-restart (build stamp: ${buildId}).`
+  );
 }
 
 function materializeSymlinksAndJunctions(dir) {
