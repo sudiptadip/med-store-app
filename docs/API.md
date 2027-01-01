@@ -1,4 +1,4 @@
-# MedVerify Platform — API Documentation (`/api/v1`)
+# MedVerify Platform — API Documentation (`/api/v1`) 
 
 All `/api/v1/*` routes return JSON using a standard envelope:
 
