@@ -16,7 +16,7 @@ const shouldZip = process.argv.includes("--zip");
 const IIS_WEB_CONFIG = `<?xml version="1.0" encoding="UTF-8"?>
 <configuration>
   <system.webServer>
-    <iisnode loggingEnabled="false" devErrorsEnabled="false" nodeProcessCommandLine="node.exe" />
+    <iisnode loggingEnabled="true" devErrorsEnabled="false" nodeProcessCommandLine="node.exe" />
 
     <!-- Registers server.js as the Node.js application entry point -->
     <handlers>
