@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { connection } from "next/server";
 import { getSiteUrl } from "@/lib/seo";
 import { listPublishedBlogSitemapEntries } from "@/modules/blog/blog.service";
 
@@ -8,6 +9,8 @@ import { listPublishedBlogSitemapEntries } from "@/modules/blog/blog.service";
  * so tenants cannot be enumerated or discovered across stores.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  // Always generate live sitemap from SQL Server at request time (never prerender empty during CI build).
+  await connection();
   const baseUrl = getSiteUrl();
   const lastModified = new Date("2026-12-30T00:00:00.000Z");
   const blogEntries = await listPublishedBlogSitemapEntries();

@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, connection } from "next/server";
 import { SITE_NAME, SITE_UNIT, getSiteUrl } from "@/lib/seo";
 import { listPublishedBlogPosts } from "@/modules/blog/blog.service";
 
@@ -12,6 +12,8 @@ function escapeXml(value: string): string {
 }
 
 export async function GET() {
+  // Always render live RSS from SQL Server at request time (never prerender during CI build).
+  await connection();
   const siteUrl = getSiteUrl();
   const { items } = await listPublishedBlogPosts({ page: 1, pageSize: 50 });
 
