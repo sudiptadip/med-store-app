@@ -9,7 +9,12 @@ export function isSafeUrl(value: string): boolean {
   if (trimmed.startsWith("/") && !trimmed.startsWith("//")) return true;
   try {
     const parsed = new URL(trimmed);
-    return parsed.protocol === "https:" || parsed.protocol === "http:";
+    return (
+      parsed.protocol === "https:" ||
+      parsed.protocol === "http:" ||
+      parsed.protocol === "mailto:" ||
+      parsed.protocol === "tel:"
+    );
   } catch {
     return false;
   }

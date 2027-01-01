@@ -55,6 +55,16 @@ function renderInline(text: string, keyPrefix: string): React.ReactNode[] {
               {label}
             </Link>
           );
+        } else if (href.startsWith("mailto:") || href.startsWith("tel:")) {
+          nodes.push(
+            <a
+              key={key}
+              href={href}
+              className="font-medium text-[#0f766e] underline decoration-[#0f766e]/40 underline-offset-2 hover:text-[#115e59] hover:decoration-[#115e59]"
+            >
+              {label}
+            </a>
+          );
         } else {
           nodes.push(
             <a
