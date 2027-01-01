@@ -1,0 +1,135 @@
+name: Deploy to Windows Plesk (FTPS)
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+# Prevent overlapping FTPS uploads on rapid pushes to main.
+# Keep cancel-in-progress: false so an active upload is not left half-written.
+concurrency:
+  group: plesk-production-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-deploy:
+    name: Build Standalone & Deploy via FTPS
+    # Use windows-latest so native runtime binaries (e.g. sharp) match Windows Plesk (IIS + iisnode).
+    runs-on: windows-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ vars.NODE_VERSION || '24' }}
+          cache: npm
+
+      - name: Validate required secrets and normalize remote dir
+        id: config
+        shell: pwsh
+        env:
+          PLESK_FTP_SERVER: ${{ secrets.PLESK_FTP_SERVER }}
+          PLESK_FTP_USERNAME: ${{ secrets.PLESK_FTP_USERNAME }}
+          PLESK_FTP_PASSWORD: ${{ secrets.PLESK_FTP_PASSWORD }}
+          PLESK_REMOTE_DIR: ${{ secrets.PLESK_REMOTE_DIR }}
+          NEXT_PUBLIC_APP_URL: ${{ vars.NEXT_PUBLIC_APP_URL || secrets.NEXT_PUBLIC_APP_URL }}
+        run: |
+          $missing = @()
+          if ([string]::IsNullOrWhiteSpace($env:PLESK_FTP_SERVER))   { $missing += 'secret: PLESK_FTP_SERVER' }
+          if ([string]::IsNullOrWhiteSpace($env:PLESK_FTP_USERNAME)) { $missing += 'secret: PLESK_FTP_USERNAME' }
+          if ([string]::IsNullOrWhiteSpace($env:PLESK_FTP_PASSWORD)) { $missing += 'secret: PLESK_FTP_PASSWORD' }
+          if ([string]::IsNullOrWhiteSpace($env:NEXT_PUBLIC_APP_URL)) { $missing += 'variable or secret: NEXT_PUBLIC_APP_URL' }
+
+          if ($missing.Count -gt 0) {
+            Write-Error ("Missing required GitHub Actions configuration:`n - " + ($missing -join "`n - ") + "`nSee docs/PLESK_GITHUB_DEPLOY.md for setup instructions.")
+            exit 1
+          }
+
+          $remoteDir = if ([string]::IsNullOrWhiteSpace($env:PLESK_REMOTE_DIR)) { '/httpdocs/' } else { $env:PLESK_REMOTE_DIR.Trim() }
+          if (-not $remoteDir.EndsWith('/')) {
+            $remoteDir = "$remoteDir/"
+          }
+          "remote_dir=$remoteDir" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          Write-Host "Deploying to remote directory: $remoteDir"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type-check
+        run: npm run typecheck
+
+      - name: Build Plesk standalone bundle
+        env:
+          NODE_ENV: production
+          NEXT_PUBLIC_APP_URL: ${{ vars.NEXT_PUBLIC_APP_URL || secrets.NEXT_PUBLIC_APP_URL }}
+          BETTER_AUTH_URL: ${{ vars.NEXT_PUBLIC_APP_URL || secrets.NEXT_PUBLIC_APP_URL }}
+        run: npm run build:plesk
+
+      - name: Verify standalone output structure
+        shell: pwsh
+        run: |
+          $required = @(
+            '.next/standalone/server.js',
+            '.next/standalone/package.json',
+            '.next/standalone/.next/static',
+            '.next/standalone/node_modules'
+          )
+          foreach ($item in $required) {
+            if (-not (Test-Path $item)) {
+              Write-Error "Missing expected build artifact: $item"
+              exit 1
+            }
+          }
+
+          $serverJs = Get-Content '.next/standalone/server.js' -Raw
+          if ($serverJs -notmatch 'const currentPort = process\.env\.PORT \|\| 3000') {
+            Write-Error "server.js is not patched for IIS/iisnode named pipes!"
+            exit 1
+          }
+
+          $reparse = Get-ChildItem -Recurse -Force '.next/standalone' | Where-Object { $_.Attributes -band [IO.FileAttributes]::ReparsePoint }
+          if ($reparse.Count -gt 0) {
+            Write-Error "Found unmaterialized symlinks/junctions in .next/standalone:"
+            $reparse | ForEach-Object { Write-Error " - $($_.FullName)" }
+            exit 1
+          }
+
+          Write-Host "Verified standalone output, IIS named-pipe patch, and zero symlinks/junctions."
+
+      - name: Deploy standalone bundle to Plesk via FTPS
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: ${{ secrets.PLESK_FTP_SERVER }}
+          username: ${{ secrets.PLESK_FTP_USERNAME }}
+          password: ${{ secrets.PLESK_FTP_PASSWORD }}
+          protocol: ftps
+          port: ${{ vars.PLESK_FTP_PORT || 21 }}
+          # Change GitHub variable PLESK_FTP_SECURITY to "loose" only if your host uses a self-signed/mismatched TLS cert.
+          security: ${{ vars.PLESK_FTP_SECURITY || 'strict' }}
+          local-dir: .next/standalone/
+          server-dir: ${{ steps.config.outputs.remote_dir }}
+          dangerous-clean-slate: false
+          # NOTE: Defining a custom exclude list overrides the action's defaults (which otherwise skip node_modules).
+          # Standalone output MUST include node_modules/, so we intentionally do NOT exclude node_modules here.
+          # We DO exclude Plesk-managed files so deploys never overwrite web.config, iisnode logs, or server-side .env files.
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/node_modules/.cache/**
+            .next/cache/**
+            web.config
+            iisnode/**
+            **/iisnode/**
+            .env
+            .env.*
+            logs/**
+            plesk-deploy.zip
+            app_offline.htm

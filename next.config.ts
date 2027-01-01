@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   /* config options here */
+  // Enable standalone output for Plesk builds without affecting default/Vercel builds
+  ...(process.env.NEXT_OUTPUT_STANDALONE === "true" ? { output: "standalone" as const } : {}),
   serverExternalPackages: ["mssql", "tedious", "exceljs"],
   cacheComponents: true,
   partialPrefetching: true,
