@@ -62,7 +62,7 @@ export function HomeHeader({ dashboardHref, userName }: HomeHeaderProps) {
             Preview
           </a>
           <a href="/#how-it-works" className="hover:text-[#0b1622] transition-colors">
-            How it works.
+            How it works
           </a>
           <a href="/#features" className="hover:text-[#0b1622] transition-colors">
             Features

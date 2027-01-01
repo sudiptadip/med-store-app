@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
+import { useNavigationProgress } from "@/components/shared/navigation-progress";
 
 const loginSchema = z.object({
   email: z.string().trim().email("Enter a valid email address."),
@@ -41,6 +42,7 @@ export default function LoginPage() {
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { start: startProgress } = useNavigationProgress();
   const nextParam = searchParams.get("next");
   const [formError, setFormError] = React.useState<string | null>(null);
 
@@ -85,6 +87,7 @@ function LoginForm() {
       toast.success("Welcome back!");
 
       if (user?.mustChangePassword) {
+        startProgress();
         router.push("/change-password");
         router.refresh();
         return;
@@ -95,6 +98,7 @@ function LoginForm() {
           ? nextParam
           : null;
 
+      startProgress();
       if (user?.roles?.includes("SUPER_ADMIN")) {
         router.push(safeNext?.startsWith("/admin") ? safeNext : "/admin");
       } else {

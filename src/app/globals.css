@@ -77,6 +77,84 @@ body {
   outline-offset: 2px;
 }
 
+/* Shimmer sweep for skeleton placeholders */
+@keyframes mv-skeleton-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.mv-skeleton {
+  background: linear-gradient(
+    90deg,
+    rgb(226 232 240 / 0.72) 25%,
+    rgb(241 245 249 / 0.95) 50%,
+    rgb(226 232 240 / 0.72) 75%
+  );
+  background-size: 200% 100%;
+  animation: mv-skeleton-shimmer 1.6s ease-in-out infinite;
+}
+
+/* Top navigation progress bar glow shimmer */
+@keyframes mv-progress-shine {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(250%);
+  }
+}
+
+.mv-progress-bar-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.45) 50%,
+    transparent 100%
+  );
+  animation: mv-progress-shine 1.25s ease-in-out infinite;
+}
+
+/* Inline pending spinner inside Next.js <Link> using useLinkStatus */
+@keyframes mv-link-fade-in {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.mv-link-pending {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.mv-link-pending[data-pending="true"] {
+  visibility: visible;
+  animation: mv-link-fade-in 180ms ease 120ms forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mv-skeleton,
+  .mv-progress-bar-shine::after {
+    animation: none;
+  }
+  .mv-link-pending[data-pending="true"] {
+    opacity: 1;
+    animation: none;
+  }
+}
+
 /* Subtle custom scrollbars for data tables */
 ::-webkit-scrollbar {
   width: 8px;

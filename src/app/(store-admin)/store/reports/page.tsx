@@ -1,13 +1,13 @@
 import { Suspense } from "react";
 import { PageHeader } from "@/components/shared/page-header";
-import { Skeleton } from "@/components/ui/skeleton";
+import { DashboardContentSkeleton } from "@/components/shared/page-skeletons";
 import { StoreReportsClient } from "@/components/store-portal/store-reports-client";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { requireStorePortalUser } from "@/modules/auth/store-page-guard";
 
 export default function StoreReportsPage() {
   return (
-    <Suspense fallback={<Skeleton className="h-96 w-full rounded-xl" />}>
+    <Suspense fallback={<DashboardContentSkeleton />}>
       <ReportsLoader />
     </Suspense>
   );

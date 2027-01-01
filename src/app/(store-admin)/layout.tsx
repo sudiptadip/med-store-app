@@ -1,21 +1,12 @@
 import { Suspense } from "react";
 import { DashboardShell, type NavItem } from "@/components/layout/dashboard-shell";
-import { Skeleton } from "@/components/ui/skeleton";
+import { DashboardShellSkeleton } from "@/components/shared/page-skeletons";
 import { PERMISSIONS, type Permission } from "@/lib/auth/permissions";
 import { requireStorePortalUser } from "@/modules/auth/store-page-guard";
 
 export default function StoreAdminLayout({ children }: { children: React.ReactNode }) {
   return (
-    <Suspense
-      fallback={
-        <div className="flex min-h-screen items-center justify-center bg-background p-8">
-          <div className="w-full max-w-md space-y-3">
-            <Skeleton className="h-8 w-48" />
-            <Skeleton className="h-32 w-full" />
-          </div>
-        </div>
-      }
-    >
+    <Suspense fallback={<DashboardShellSkeleton />}>
       <StoreGuardShell>{children}</StoreGuardShell>
     </Suspense>
   );

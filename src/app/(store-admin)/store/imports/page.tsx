@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { PageHeader } from "@/components/shared/page-header";
-import { Skeleton } from "@/components/ui/skeleton";
+import { FormPageSkeleton } from "@/components/shared/page-skeletons";
 import { StoreExcelImportClient } from "@/components/store-portal/store-excel-import-client";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { requireStorePortalUser } from "@/modules/auth/store-page-guard";
@@ -8,7 +8,7 @@ import { getMaxExcelFileSizeMb } from "@/modules/imports/import.schemas";
 
 export default function StoreImportsPage() {
   return (
-    <Suspense fallback={<Skeleton className="h-96 w-full rounded-xl" />}>
+    <Suspense fallback={<FormPageSkeleton showBackLink={false} />}>
       <ImportsLoader />
     </Suspense>
   );

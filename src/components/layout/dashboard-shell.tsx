@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Menu,
@@ -22,11 +22,24 @@ import {
   BarChart3,
   BookOpen,
   PlusCircle,
+  Loader2,
 } from "lucide-react";
 import { toast } from "react-toastify";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { BrandLogo } from "@/components/ui/brand-logo";
+import { useNavigationProgress } from "@/components/shared/navigation-progress";
+
+function NavLinkPendingSpinner() {
+  const { pending } = useLinkStatus();
+  return (
+    <Loader2
+      aria-hidden="true"
+      data-pending={pending ? "true" : "false"}
+      className="mv-link-pending ml-auto h-3.5 w-3.5 shrink-0 animate-spin text-teal-600"
+    />
+  );
+}
 
 const NAV_ICONS = {
   dashboard: LayoutDashboard,
@@ -76,6 +89,7 @@ export function DashboardShell({
 }) {
   const pathname = usePathname();
   const router = useRouter();
+  const { isSlowNavigating, start: startProgress } = useNavigationProgress();
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [signingOut, setSigningOut] = React.useState(false);
 
@@ -84,6 +98,7 @@ export function DashboardShell({
     try {
       await fetch("/api/v1/auth/logout", { method: "POST" });
       toast.success("Signed out successfully.");
+      startProgress();
       router.push("/login");
       router.refresh();
     } catch {
@@ -170,7 +185,8 @@ export function DashboardShell({
               )}
             >
               <Icon className="h-4 w-4 shrink-0" />
-              {item.label}
+              <span className="truncate">{item.label}</span>
+              <NavLinkPendingSpinner />
             </Link>
           );
         })}
@@ -254,7 +270,15 @@ export function DashboardShell({
           )}
         </header>
 
-        <main className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
+        <main
+          className={cn(
+            "mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6 lg:p-8 transition-opacity duration-200",
+            isSlowNavigating && "opacity-60 pointer-events-none"
+          )}
+          aria-busy={isSlowNavigating || undefined}
+        >
+          {children}
+        </main>
       </div>
     </div>
   );

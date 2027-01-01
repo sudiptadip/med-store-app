@@ -2,14 +2,14 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { Plus, FileSpreadsheet } from "lucide-react";
 import { PageHeader } from "@/components/shared/page-header";
-import { Skeleton } from "@/components/ui/skeleton";
+import { DashboardContentSkeleton } from "@/components/shared/page-skeletons";
 import { StoreDashboardClient } from "@/components/store-portal/store-dashboard-client";
 import { PERMISSIONS } from "@/lib/auth/permissions";
 import { requireStorePortalUser } from "@/modules/auth/store-page-guard";
 
 export default function StoreDashboardPage() {
   return (
-    <Suspense fallback={<Skeleton className="h-96 w-full rounded-xl" />}>
+    <Suspense fallback={<DashboardContentSkeleton />}>
       <StoreDashboardLoader />
     </Suspense>
   );
