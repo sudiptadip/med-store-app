@@ -102,7 +102,7 @@ export function AdminReportsClient() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "dawadesk-store-inventory-report.csv";
+    a.download = "upgrade-pharma-store-inventory-report.csv";
     a.click();
     URL.revokeObjectURL(url);
   }

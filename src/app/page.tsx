@@ -23,7 +23,7 @@ import { StorePreview } from "@/components/home/store-preview";
 import { HomeFaq } from "@/components/home/home-faq";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { HOME_FAQ_ITEMS } from "@/lib/home-content";
-import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, getSiteUrl } from "@/lib/seo";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_UNIT, getSiteUrl } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: {
@@ -199,7 +199,11 @@ export default function HomePage() {
         "@id": `${siteUrl}/#organization`,
         name: SITE_NAME,
         url: siteUrl,
-        logo: `${siteUrl}/brand/dawadesk-logo.svg`,
+        logo: `${siteUrl}/brand/upgrade-pharma-logo.png`,
+        parentOrganization: {
+          "@type": "Organization",
+          name: "Krishna Industries",
+        },
       },
       {
         "@type": "WebSite",
@@ -486,7 +490,7 @@ export default function HomePage() {
           <BrandLogo
             size="sm"
             theme="dark"
-            subtitle="Pharmacy Stock & Drug Licence Portal"
+            subtitle={SITE_UNIT}
           />
 
           <nav className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium">
@@ -508,7 +512,7 @@ export default function HomePage() {
           </nav>
 
           <p className="text-xs text-slate-500">
-            © 2026 DawaDesk. All rights reserved.
+            © 2026 {SITE_NAME} · {SITE_UNIT}. All rights reserved.
           </p>
         </div>
       </footer>

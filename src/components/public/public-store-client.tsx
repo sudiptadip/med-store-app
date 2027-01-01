@@ -108,7 +108,7 @@ const COPY: Record<
   }
 > = {
   en: {
-    toggleLang: "à¤¹à¤¿à¤¨à¥à¤¦à¥€",
+    toggleLang: "हिन्दी",
     drugLicence: "Drug Licence",
     disclosurePrefix: "Disclosure as per the order of the",
     firmName: "Firm name",
@@ -134,17 +134,17 @@ const COPY: Record<
     cardView: "Cards",
     colMedicine: "MEDICINE",
     colBrand: "BRAND / MANUFACTURER",
-    colMrp: "MRP â‚¹",
+    colMrp: "MRP ₹",
     colPtr: "PTR",
     colPtc: "PTC",
     colStatus: "STATUS",
-    previous: "Â« Previous",
-    next: "Next Â»",
+    previous: "« Previous",
+    next: "Next »",
     noMedicines: "No medicines found",
     noMedicinesDesc: "Try searching a different medicine name, salt, or manufacturer.",
     clearFilters: "Clear filters",
     priceDisclaimer:
-      "Prices in â‚¹ including taxes. Availability can change during the week; please confirm with the store. PTR = rate at which this pharmacy purchased the medicine; PTC = price charged to the patient.",
+      "Prices in ₹ including taxes. Availability can change during the week; please confirm with the store. PTR = rate at which this pharmacy purchased the medicine; PTC = price charged to the patient.",
     checksumLabel: "Record checksum:",
     quickLinks: "Quick links",
     feedback: "Feedback",
@@ -153,7 +153,7 @@ const COPY: Record<
     fsdaFooterText:
       "Licence, pharmacist and weekly stock are published here by the store under the order of the Food Safety & Drug Administration. Prices and availability are self-declared.",
     storeLogin: "Store login",
-    partnerNote: "Aushadhi Darpan Â· Powered by DawaDesk",
+    partnerNote: "Powered by Upgrade Pharma · A Unit of Krishna Industries",
     showing: "Showing",
     of: "of",
     medicines: "medicines",
@@ -166,60 +166,60 @@ const COPY: Record<
   },
   hi: {
     toggleLang: "English",
-    drugLicence: "à¤”à¤·à¤§à¤¿ à¤²à¤¾à¤‡à¤¸à¥‡à¤‚à¤¸",
-    disclosurePrefix: "à¤•à¥‡ à¤†à¤¦à¥‡à¤¶ à¤•à¥‡ à¤…à¤¨à¥à¤¸à¤¾à¤° à¤ªà¥à¤°à¤•à¤Ÿà¥€à¤•à¤°à¤£:",
-    firmName: "à¤«à¤°à¥à¤® à¤•à¤¾ à¤¨à¤¾à¤®",
-    licensedPremises: "à¤²à¤¾à¤‡à¤¸à¥‡à¤‚à¤¸ à¤ªà¥à¤°à¤¾à¤ªà¥à¤¤ à¤ªà¤°à¤¿à¤¸à¤°",
-    licenceNumber: "à¤²à¤¾à¤‡à¤¸à¥‡à¤‚à¤¸ à¤¸à¤‚à¤–à¥à¤¯à¤¾",
-    form: "à¤ªà¥à¤°à¤ªà¤¤à¥à¤°",
-    licenceHolder: "à¤²à¤¾à¤‡à¤¸à¥‡à¤‚à¤¸ à¤§à¤¾à¤°à¤•",
-    validUntil: "à¤µà¥ˆà¤§à¤¤à¤¾",
-    status: "à¤¸à¥à¤¥à¤¿à¤¤à¤¿",
-    pharmacist: "à¤ªà¤‚à¤œà¥€à¤•à¥ƒà¤¤ à¤«à¤¾à¤°à¥à¤®à¤¾à¤¸à¤¿à¤¸à¥à¤Ÿ",
-    regNo: "à¤ªà¤‚à¤œà¥€à¤•à¤°à¤£ à¤¸à¤‚.",
-    onDuty: "à¤¡à¥à¤¯à¥‚à¤Ÿà¥€ à¤¸à¤®à¤¯:",
-    stockAndPrices: "à¤¦à¤µà¤¾à¤“à¤‚ à¤•à¤¾ à¤¸à¥à¤Ÿà¥‰à¤• à¤”à¤° à¤®à¥‚à¤²à¥à¤¯",
-    lastUpdated: "à¤…à¤‚à¤¤à¤¿à¤® à¤…à¤ªà¤¡à¥‡à¤Ÿ:",
-    weekOf: "à¤¸à¤ªà¥à¤¤à¤¾à¤¹:",
-    weeklyNote: "à¤¸à¤¾à¤ªà¥à¤¤à¤¾à¤¹à¤¿à¤• à¤…à¤ªà¤¡à¥‡à¤Ÿ â€” à¤†à¤µà¤¶à¥à¤¯à¤• à¤¨à¤¿à¤°à¥à¤¦à¥‡à¤¶:",
-    previousWeeks: "à¤ªà¤¿à¤›à¤²à¥‡ à¤¸à¤ªà¥à¤¤à¤¾à¤¹",
-    searchPlaceholder: "à¤¦à¤µà¤¾ à¤¯à¤¾ à¤¸à¤¾à¤²à¥à¤Ÿ à¤•à¤¾ à¤¨à¤¾à¤® à¤–à¥‹à¤œà¥‡à¤‚",
-    searchBtn: "à¤–à¥‹à¤œà¥‡à¤‚",
-    inStockOnly: "à¤•à¥‡à¤µà¤² à¤‰à¤ªà¤²à¤¬à¥à¤§",
-    all: "à¤¸à¤­à¥€",
-    tableView: "à¤¤à¤¾à¤²à¤¿à¤•à¤¾",
-    cardView: "à¤•à¤¾à¤°à¥à¤¡",
-    colMedicine: "à¤¦à¤µà¤¾ (MEDICINE)",
-    colBrand: "à¤•à¤‚à¤ªà¤¨à¥€ / à¤¨à¤¿à¤°à¥à¤®à¤¾à¤¤à¤¾",
-    colMrp: "MRP â‚¹",
+    drugLicence: "औषधि लाइसेंस",
+    disclosurePrefix: "के आदेश के अनुसार प्रकटीकरण:",
+    firmName: "फर्म का नाम",
+    licensedPremises: "लाइसेंस प्राप्त परिसर",
+    licenceNumber: "लाइसेंस संख्या",
+    form: "प्रपत्र",
+    licenceHolder: "लाइसेंस धारक",
+    validUntil: "वैधता",
+    status: "स्थिति",
+    pharmacist: "पंजीकृत फार्मासिस्ट",
+    regNo: "पंजीकरण सं.",
+    onDuty: "ड्यूटी समय:",
+    stockAndPrices: "दवाओं का स्टॉक और मूल्य",
+    lastUpdated: "अंतिम अपडेट:",
+    weekOf: "सप्ताह:",
+    weeklyNote: "साप्ताहिक अपडेट — आवश्यक निर्देश:",
+    previousWeeks: "पिछले सप्ताह",
+    searchPlaceholder: "दवा या साल्ट का नाम खोजें",
+    searchBtn: "खोजें",
+    inStockOnly: "केवल उपलब्ध",
+    all: "सभी",
+    tableView: "तालिका",
+    cardView: "कार्ड",
+    colMedicine: "दवा (MEDICINE)",
+    colBrand: "कंपनी / निर्माता",
+    colMrp: "MRP ₹",
     colPtr: "PTR",
     colPtc: "PTC",
-    colStatus: "à¤¸à¥à¤¥à¤¿à¤¤à¤¿",
-    previous: "Â« à¤ªà¤¿à¤›à¤²à¤¾",
-    next: "à¤…à¤—à¤²à¤¾ Â»",
-    noMedicines: "à¤•à¥‹à¤ˆ à¤¦à¤µà¤¾ à¤¨à¤¹à¥€à¤‚ à¤®à¤¿à¤²à¥€",
-    noMedicinesDesc: "à¤•à¥ƒà¤ªà¤¯à¤¾ à¤•à¤¿à¤¸à¥€ à¤…à¤¨à¥à¤¯ à¤¦à¤µà¤¾, à¤¸à¤¾à¤²à¥à¤Ÿ à¤¯à¤¾ à¤•à¤‚à¤ªà¤¨à¥€ à¤•à¥‡ à¤¨à¤¾à¤® à¤¸à¥‡ à¤–à¥‹à¤œà¥‡à¤‚à¥¤",
-    clearFilters: "à¤«à¤¼à¤¿à¤²à¥à¤Ÿà¤° à¤¹à¤Ÿà¤¾à¤à¤",
+    colStatus: "स्थिति",
+    previous: "« पिछला",
+    next: "अगला »",
+    noMedicines: "कोई दवा नहीं मिली",
+    noMedicinesDesc: "कृपया किसी अन्य दवा, साल्ट या कंपनी के नाम से खोजें।",
+    clearFilters: "फ़िल्टर हटाएँ",
     priceDisclaimer:
-      "à¤®à¥‚à¤²à¥à¤¯ â‚¹ à¤®à¥‡à¤‚ à¤•à¤° à¤¸à¤¹à¤¿à¤¤à¥¤ à¤¸à¤ªà¥à¤¤à¤¾à¤¹ à¤•à¥‡ à¤¦à¥Œà¤°à¤¾à¤¨ à¤‰à¤ªà¤²à¤¬à¥à¤§à¤¤à¤¾ à¤¬à¤¦à¤² à¤¸à¤•à¤¤à¥€ à¤¹à¥ˆ; à¤•à¥ƒà¤ªà¤¯à¤¾ à¤¸à¥à¤Ÿà¥‹à¤° à¤¸à¥‡ à¤ªà¥à¤·à¥à¤Ÿà¤¿ à¤•à¤°à¥‡à¤‚à¥¤ PTR = à¤«à¤¼à¤¾à¤°à¥à¤®à¥‡à¤¸à¥€ à¤¦à¥à¤µà¤¾à¤°à¤¾ à¤–à¤°à¥€à¤¦ à¤¦à¤°; PTC = à¤°à¥‹à¤—à¥€ à¤¸à¥‡ à¤²à¤¿à¤¯à¤¾ à¤œà¤¾à¤¨à¥‡ à¤µà¤¾à¤²à¤¾ à¤®à¥‚à¤²à¥à¤¯à¥¤",
-    checksumLabel: "à¤°à¤¿à¤•à¥‰à¤°à¥à¤¡ à¤šà¥‡à¤•à¤¸à¤®:",
-    quickLinks: "à¤¤à¥à¤µà¤°à¤¿à¤¤ à¤²à¤¿à¤‚à¤•",
-    feedback: "à¤ªà¥à¤°à¤¤à¤¿à¤•à¥à¤°à¤¿à¤¯à¤¾",
-    registerComplaint: "à¤¶à¤¿à¤•à¤¾à¤¯à¤¤ à¤¦à¤°à¥à¤œ à¤•à¤°à¥‡à¤‚",
-    fsdaDisclosure: "FSDA à¤ªà¥à¤°à¤•à¤Ÿà¥€à¤•à¤°à¤£",
+      "मूल्य ₹ में कर सहित। सप्ताह के दौरान उपलब्धता बदल सकती है; कृपया स्टोर से पुष्टि करें। PTR = फ़ार्मेसी द्वारा खरीद दर; PTC = रोगी से लिया जाने वाला मूल्य।",
+    checksumLabel: "रिकॉर्ड चेकसम:",
+    quickLinks: "त्वरित लिंक",
+    feedback: "प्रतिक्रिया",
+    registerComplaint: "शिकायत दर्ज करें",
+    fsdaDisclosure: "FSDA प्रकटीकरण",
     fsdaFooterText:
-      "à¤²à¤¾à¤‡à¤¸à¥‡à¤‚à¤¸, à¤«à¤¾à¤°à¥à¤®à¤¾à¤¸à¤¿à¤¸à¥à¤Ÿ à¤”à¤° à¤¸à¤¾à¤ªà¥à¤¤à¤¾à¤¹à¤¿à¤• à¤¸à¥à¤Ÿà¥‰à¤• à¤–à¤¾à¤¦à¥à¤¯ à¤¸à¥à¤°à¤•à¥à¤·à¤¾ à¤à¤µà¤‚ à¤”à¤·à¤§à¤¿ à¤ªà¥à¤°à¤¶à¤¾à¤¸à¤¨ à¤•à¥‡ à¤†à¤¦à¥‡à¤¶ à¤•à¥‡ à¤¤à¤¹à¤¤ à¤¸à¥à¤Ÿà¥‹à¤° à¤¦à¥à¤µà¤¾à¤°à¤¾ à¤ªà¥à¤°à¤•à¤¾à¤¶à¤¿à¤¤ à¤•à¤¿à¤ à¤—à¤ à¤¹à¥ˆà¤‚à¥¤ à¤®à¥‚à¤²à¥à¤¯ à¤”à¤° à¤‰à¤ªà¤²à¤¬à¥à¤§à¤¤à¤¾ à¤¸à¥à¤µ-à¤˜à¥‹à¤·à¤¿à¤¤ à¤¹à¥ˆà¤‚à¥¤",
-    storeLogin: "à¤¸à¥à¤Ÿà¥‹à¤° à¤²à¥‰à¤—à¤¿à¤¨",
-    partnerNote: "à¤”à¤·à¤§à¤¿ à¤¦à¤°à¥à¤ªà¤£ Â· DawaDesk à¤¦à¥à¤µà¤¾à¤°à¤¾ à¤¸à¤‚à¤šà¤¾à¤²à¤¿à¤¤",
-    showing: "à¤¦à¤¿à¤–à¤¾à¤¯à¤¾ à¤œà¤¾ à¤°à¤¹à¤¾ à¤¹à¥ˆ",
-    of: "à¤®à¥‡à¤‚ à¤¸à¥‡",
-    medicines: "à¤¦à¤µà¤¾à¤à¤",
-    nameAsc: "à¤¨à¤¾à¤®: A à¤¸à¥‡ Z",
-    nameDesc: "à¤¨à¤¾à¤®: Z à¤¸à¥‡ A",
-    priceAsc: "PTC: à¤•à¤® à¤¸à¥‡ à¤œà¤¼à¥à¤¯à¤¾à¤¦à¤¾",
-    priceDesc: "PTC: à¤œà¤¼à¥à¤¯à¤¾à¤¦à¤¾ à¤¸à¥‡ à¤•à¤®",
-    available: "à¤‰à¤ªà¤²à¤¬à¥à¤§",
-    rxRequired: "à¤ªà¤°à¥à¤šà¥€ à¤†à¤µà¤¶à¥à¤¯à¤•",
+      "लाइसेंस, फार्मासिस्ट और साप्ताहिक स्टॉक खाद्य सुरक्षा एवं औषधि प्रशासन के आदेश के तहत स्टोर द्वारा प्रकाशित किए गए हैं। मूल्य और उपलब्धता स्व-घोषित हैं।",
+    storeLogin: "स्टोर लॉगिन",
+    partnerNote: "Upgrade Pharma द्वारा संचालित · A Unit of Krishna Industries",
+    showing: "दिखाया जा रहा है",
+    of: "में से",
+    medicines: "दवाएँ",
+    nameAsc: "नाम: A से Z",
+    nameDesc: "नाम: Z से A",
+    priceAsc: "PTC: कम से ज़्यादा",
+    priceDesc: "PTC: ज़्यादा से कम",
+    available: "उपलब्ध",
+    rxRequired: "पर्ची आवश्यक",
   },
 };
 
@@ -234,32 +234,32 @@ const STATUS_META: Record<
 > = {
   IN_STOCK: {
     labelEn: "In Stock",
-    labelHi: "à¤‰à¤ªà¤²à¤¬à¥à¤§",
+    labelHi: "उपलब्ध",
     className: "border-emerald-200 bg-emerald-50 text-emerald-800",
     icon: CheckCircle2,
   },
   LIMITED_STOCK: {
     labelEn: "Limited",
-    labelHi: "à¤¸à¥€à¤®à¤¿à¤¤ à¤¸à¥à¤Ÿà¥‰à¤•",
+    labelHi: "सीमित स्टॉक",
     className: "border-amber-200 bg-amber-50 text-amber-800",
     icon: AlertTriangle,
   },
   OUT_OF_STOCK: {
     labelEn: "Out of Stock",
-    labelHi: "à¤¸à¥à¤Ÿà¥‰à¤• à¤¸à¤®à¤¾à¤ªà¥à¤¤",
+    labelHi: "स्टॉक समाप्त",
     className: "border-rose-200 bg-rose-50 text-rose-800",
     icon: XCircle,
   },
   UNKNOWN: {
     labelEn: "Unknown",
-    labelHi: "à¤…à¤œà¥à¤žà¤¾à¤¤",
+    labelHi: "अज्ञात",
     className: "border-slate-200 bg-slate-100 text-slate-700",
     icon: HelpCircle,
   },
 };
 
 function formatPriceNumber(value: number | null | undefined): string {
-  if (value === null || value === undefined || Number.isNaN(Number(value))) return "â€”";
+  if (value === null || value === undefined || Number.isNaN(Number(value))) return "—";
   return Number(value).toFixed(2);
 }
 
@@ -451,7 +451,7 @@ export function PublicStoreClient({
   const licensedPremises = store.licensedPremises || fullAddress;
   const storeSubtitle = [store.storeType, store.city || store.district]
     .filter(Boolean)
-    .join(" Â· ");
+    .join(" · ");
   const hasActiveFilters = Boolean(q || category !== "all" || inStockOnly);
 
   function clearFilters() {
@@ -484,9 +484,9 @@ export function PublicStoreClient({
       <div className="bg-[#0b1622] text-white">
         <div className="mx-auto flex h-9 max-w-5xl items-center justify-between px-4 text-xs sm:px-6">
           <div className="flex items-center gap-1.5 font-medium tracking-wide">
-            <span>à¤”à¤·à¤§à¤¿ à¤¦à¤°à¥à¤ªà¤£</span>
-            <span className="text-slate-400">Â·</span>
-            <span className="text-slate-100">Aushadhi Darpan</span>
+            <span className="text-slate-100">Upgrade Pharma</span>
+            <span className="text-slate-400">·</span>
+            <span className="text-slate-300">A Unit of Krishna Industries</span>
           </div>
           <button
             type="button"
@@ -605,7 +605,7 @@ export function PublicStoreClient({
                         {lic.licenceHolder}
                       </td>
                       <td className="px-3.5 py-2.5 text-xs text-slate-600 whitespace-nowrap">
-                        {lic.validUntil ? formatDate(lic.validUntil) : "â€”"}
+                        {lic.validUntil ? formatDate(lic.validUntil) : "—"}
                       </td>
                       <td className="px-3.5 py-2.5 whitespace-nowrap">
                         <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700 ring-1 ring-emerald-200/80">
@@ -695,7 +695,7 @@ export function PublicStoreClient({
               <strong className="text-slate-900">
                 {formatPublishedTimestamp(store.lastStockPublishedAt)}
               </strong>{" "}
-              Â· {t.weekOf} {formatWeekDate(store.stockWeekOf)}
+              · {t.weekOf} {formatWeekDate(store.stockWeekOf)}
             </p>
             <p>
               {t.weeklyNote} {store.disclosureAuthority || "Food Safety & Drug Administration"}.{" "}
@@ -906,7 +906,7 @@ export function PublicStoreClient({
               )}
             </div>
           ) : viewMode === "table" ? (
-            /* TABLE VIEW (Default â€” matches uploaded screenshots) */
+            /* TABLE VIEW (Default — matches uploaded screenshots) */
             <div
               className={cn(
                 "mt-4 overflow-x-auto rounded-lg border border-slate-200 transition-opacity",
@@ -950,7 +950,7 @@ export function PublicStoreClient({
                           </p>
                         </td>
                         <td className="px-4 py-3 align-middle text-xs font-medium uppercase tracking-wide text-slate-600 sm:text-sm">
-                          {med.companyName || "â€”"}
+                          {med.companyName || "—"}
                         </td>
                         {store.showPricesPublicly && (
                           <>
@@ -1044,7 +1044,7 @@ export function PublicStoreClient({
                     {store.showPricesPublicly && (
                       <div className="mt-3 grid grid-cols-3 gap-2 border-t border-slate-100 pt-2.5 text-xs">
                         <div>
-                          <span className="block text-[10px] uppercase text-slate-400">MRP â‚¹</span>
+                          <span className="block text-[10px] uppercase text-slate-400">MRP ₹</span>
                           <span className="font-mono font-medium tabular-nums text-slate-700">
                             {formatPriceNumber(med.mrp)}
                           </span>
@@ -1069,7 +1069,7 @@ export function PublicStoreClient({
             </div>
           )}
 
-          {/* Pagination (Â« Previous / Next Â») */}
+          {/* Pagination (« Previous / Next ») */}
           <div className="mt-5 flex items-center justify-between gap-3">
             {meta.page > 1 ? (
               <Link
@@ -1175,7 +1175,7 @@ export function PublicStoreClient({
                     onClick={() => scrollToSection("stock-prices")}
                     className="hover:text-white hover:underline cursor-pointer"
                   >
-                    {lang === "hi" ? "à¤¸à¥à¤Ÿà¥‰à¤• à¤”à¤° à¤®à¥‚à¤²à¥à¤¯" : "Stock & prices"}
+                    {lang === "hi" ? "स्टॉक और मूल्य" : "Stock & prices"}
                   </button>
                 </li>
                 <li>
@@ -1223,7 +1223,7 @@ export function PublicStoreClient({
 
           <div className="space-y-1 border-t border-slate-800 pt-5 text-xs text-slate-400">
             <p>
-              Â© {currentYear} {store.storeName.toUpperCase()} Â·{" "}
+              © {currentYear} {store.storeName.toUpperCase()} ·{" "}
               <Link href="/login" className="text-slate-300 hover:text-white hover:underline">
                 {t.storeLogin}
               </Link>
@@ -1353,7 +1353,7 @@ export function PublicStoreClient({
                     </span>
                   </div>
                   <p className="mt-1 text-slate-600">
-                    {t.weekOf} {formatWeekDate(snap.weekOf)} Â· Published{" "}
+                    {t.weekOf} {formatWeekDate(snap.weekOf)} · Published{" "}
                     {formatPublishedTimestamp(snap.publishedAt)}
                   </p>
                   <p className="mt-1.5 font-mono text-[10px] text-slate-500 break-all">

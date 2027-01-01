@@ -17,12 +17,12 @@ export function HomeHeader({ dashboardHref, userName }: HomeHeaderProps) {
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
       {/* Grounded top utility strip matching the storefront */}
       <div className="bg-[#0b1622] px-4 py-1.5 text-center text-[11px] font-medium tracking-wide text-slate-200">
-        Pharmacy Stock &amp; Drug Licence Portal · Built for retail &amp; hospital medical stores
+        Upgrade Pharma · A Unit of Krishna Industries · Built for retail &amp; hospital medical stores
       </div>
 
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link href="/" className="shrink-0">
-          <BrandLogo size="md" subtitle="Pharmacy Stock & Licence" />
+          <BrandLogo size="md" subtitle="A Unit of Krishna Industries" />
         </Link>
 
         <nav className="hidden items-center gap-7 text-sm font-medium text-slate-600 md:flex">

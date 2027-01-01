@@ -25,9 +25,9 @@ export function BrandLogo({
     <div className={cn("flex items-center gap-2.5 min-w-0", className)}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/brand/dawadesk-logo.svg"
-        alt="DawaDesk logo"
-        className={cn(s.img, "shrink-0 rounded-lg")}
+        src="/brand/upgrade-pharma-logo.png"
+        alt="Upgrade Pharma logo"
+        className={cn(s.img, "shrink-0 rounded-lg object-cover")}
       />
       <div className="min-w-0 leading-none">
         <p
@@ -37,7 +37,7 @@ export function BrandLogo({
             theme === "dark" ? "text-white" : "text-[#0b1622]"
           )}
         >
-          DawaDesk
+          Upgrade Pharma
         </p>
         {subtitle && (
           <p

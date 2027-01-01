@@ -1,6 +1,7 @@
-export const SITE_NAME = "DawaDesk";
+export const SITE_NAME = "Upgrade Pharma";
+export const SITE_UNIT = "A Unit of Krishna Industries";
 export const SITE_TAGLINE = "Pharmacy Stock & Drug Licence Portal";
-export const SITE_TITLE = "DawaDesk — Put Your Medical Store Stock & Drug Licence Online";
+export const SITE_TITLE = "Upgrade Pharma — Put Your Medical Store Stock & Drug Licence Online";
 export const SITE_DESCRIPTION =
   "Register your pharmacy in under a minute, upload your Excel stock sheet, display Form 20/21 drug licences and registered pharmacist details, and share one clean link with customers.";
 
@@ -15,7 +16,8 @@ export const SITE_KEYWORDS = [
   "pharmacy QR code India",
   "registered pharmacist display",
   "medical store website India",
-  "DawaDesk",
+  "Upgrade Pharma",
+  "Krishna Industries",
 ];
 
 /**

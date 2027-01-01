@@ -14,7 +14,7 @@ import { sanitizeSpreadsheetCell } from "@/lib/utils";
  */
 export async function generateImportTemplateBuffer(): Promise<Buffer> {
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = "DawaDesk";
+  workbook.creator = "Upgrade Pharma";
   workbook.created = new Date();
 
   const sheet = workbook.addWorksheet("Medicines", {

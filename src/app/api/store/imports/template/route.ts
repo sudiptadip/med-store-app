@@ -13,7 +13,7 @@ export async function GET() {
       headers: {
         "Content-Type":
           "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        "Content-Disposition": 'attachment; filename="dawadesk-inventory-template.xlsx"',
+        "Content-Disposition": 'attachment; filename="upgrade-pharma-inventory-template.xlsx"',
         "Cache-Control": "no-store",
       },
     });

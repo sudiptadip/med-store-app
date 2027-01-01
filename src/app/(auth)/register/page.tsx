@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     canonical: "/register",
   },
   openGraph: {
-    title: "Register Your Medical Store | DawaDesk",
+    title: "Register Your Medical Store | Upgrade Pharma",
     description:
       "Claim your private pharmacy link, upload your Excel stock sheet, and publish drug licence and medicine availability online.",
     url: "/register",
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Register Your Medical Store | DawaDesk",
+    title: "Register Your Medical Store | Upgrade Pharma",
     description:
       "Claim your private pharmacy link, upload your Excel stock sheet, and publish drug licence and medicine availability online.",
   },

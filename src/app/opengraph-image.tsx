@@ -1,13 +1,20 @@
 import { ImageResponse } from "next/og";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 
-export const alt = "DawaDesk — Put your pharmacy stock and drug licence online";
+export const alt = "Upgrade Pharma — Put your pharmacy stock and drug licence online";
 export const size = {
   width: 1200,
   height: 630,
 };
 export const contentType = "image/png";
 
-export default function OpenGraphImage() {
+export default async function OpenGraphImage() {
+  const logoBuffer = await readFile(
+    join(process.cwd(), "public/brand/upgrade-pharma-logo.png")
+  );
+  const logoDataUri = `data:image/png;base64,${logoBuffer.toString("base64")}`;
+
   return new ImageResponse(
     (
       <div
@@ -33,76 +40,25 @@ export default function OpenGraphImage() {
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-            <div
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={logoDataUri}
+              alt="Upgrade Pharma"
+              width={60}
+              height={60}
               style={{
                 width: 60,
                 height: 60,
                 borderRadius: 16,
-                backgroundColor: "#0f766e",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
                 border: "2px solid #2dd4bf",
               }}
-            >
-              <div
-                style={{
-                  width: 30,
-                  height: 36,
-                  borderRadius: 6,
-                  backgroundColor: "#ffffff",
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: 4,
-                }}
-              >
-                <div
-                  style={{
-                    width: 16,
-                    height: 16,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    position: "relative",
-                  }}
-                >
-                  <div
-                    style={{
-                      width: 6,
-                      height: 16,
-                      backgroundColor: "#0f766e",
-                      borderRadius: 2,
-                      position: "absolute",
-                    }}
-                  />
-                  <div
-                    style={{
-                      width: 16,
-                      height: 6,
-                      backgroundColor: "#0f766e",
-                      borderRadius: 2,
-                      position: "absolute",
-                    }}
-                  />
-                </div>
-                <div
-                  style={{
-                    width: 16,
-                    height: 3,
-                    backgroundColor: "#0b1622",
-                    borderRadius: 2,
-                  }}
-                />
-              </div>
-            </div>
+            />
             <div style={{ display: "flex", flexDirection: "column" }}>
               <span style={{ fontSize: 30, fontWeight: 700, letterSpacing: "-0.02em" }}>
-                DawaDesk
+                Upgrade Pharma
               </span>
               <span style={{ fontSize: 16, color: "#94a3b8", marginTop: 2 }}>
-                Pharmacy Stock &amp; Drug Licence Portal
+                A Unit of Krishna Industries
               </span>
             </div>
           </div>
